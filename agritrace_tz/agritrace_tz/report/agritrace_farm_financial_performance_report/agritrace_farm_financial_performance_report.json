@@ -13,7 +13,7 @@
  "is_standard": "Yes",
  "json": "{}",
  "letter_head": null,
- "modified": "2026-11-07 17:18:28.616806",
+ "modified": "2026-11-16 10:31:51.106923",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Agritrace Farm Financial Performance Report",
@@ -25,6 +25,12 @@
  "roles": [
   {
    "role": "System Manager"
+  },
+  {
+   "role": "AgriTrace Manager"
+  },
+  {
+   "role": "Farmer"
   }
  ],
  "snapshot_report": 0,

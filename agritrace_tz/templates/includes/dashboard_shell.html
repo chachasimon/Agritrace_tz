@@ -1,0 +1,31 @@
+<div class="dashboard-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <div>
+                <strong>Agritrace TZ</strong>
+                <small>Farmer portal</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a class="nav-item active" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+            <a class="nav-item" href="/my-farms"><span>🌾</span> My farms</a>
+            <a class="nav-item" href="/crop-planning"><span>🧾</span> Crop planning</a>
+            <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+            <a class="nav-item" href="/financials"><span>💰</span> Financials</a>
+            <a class="nav-item" href="/inventory"><span>📦</span> Inventory</a>
+            <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+        </nav>
+
+        <div class="sidebar-card">
+            <small class="eyebrow">Current session</small>
+            <strong>{{ frappe.session.user }}</strong>
+            <p>Farmer workspace</p>
+        </div>
+    </aside>
+
+    <main class="dashboard-content">
+        {{ content_html or '' | safe }}
+    </main>
+</div>

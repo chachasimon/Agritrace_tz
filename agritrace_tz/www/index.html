@@ -1,0 +1,190 @@
+{% extends "templates/web.html" %}
+
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+{% endblock %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<section class="hero home-hero">
+    <div class="container hero-panel home-hero-panel">
+        <div class="home-hero-content">
+            <span class="eyebrow">Smart farm operations</span>
+
+            <h1>
+                Manage every aspect of your farm from one simple workspace.
+            </h1>
+
+            <p>
+                AgriTrace TZ gives small and medium farms a practical system
+                for planning, operations, labour, finance, inventory, and
+                business visibility without the complexity of a large
+                traceability platform.
+            </p>
+
+            <div class="hero-actions">
+                <a class="button primary" href="{{ frappe.get_url('/login') }}">
+                    Farmer login
+                </a>
+
+                <a class="button secondary" href="#features">
+                    Explore features
+                </a>
+            </div>
+
+            <div class="hero-metrics">
+                <div class="metric">
+                    <strong>12+</strong>
+                    <span>Farm workflows</span>
+                </div>
+
+                <div class="metric">
+                    <strong>24/7</strong>
+                    <span>Operational visibility</span>
+                </div>
+
+                <div class="metric">
+                    <strong>1 hub</strong>
+                    <span>Farm business view</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-spotlight home-hero-highlights">
+            <div class="feature-card">
+                <span class="icon">🌾</span>
+                <h3>Farm visibility</h3>
+                <p>
+                    Track farms, plots, crop cycles, activity records,
+                    and productivity in one place.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="icon">💸</span>
+                <h3>Financial control</h3>
+                <p>
+                    Monitor budgets, expenses, income, harvest value,
+                    and farm cashflow by season.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="features" class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Built for farmers</span>
+                <h2 class="section-title">Operational tools that fit real farm work.</h2>
+            </div>
+        </div>
+
+        <div class="grid-4">
+            <article class="card">
+                <span class="icon">🌱</span>
+                <h3>Farm planning</h3>
+                <p>Review farm setup, crops, seasons, and production calendars.</p>
+            </article>
+            <article class="card">
+                <span class="icon">🚜</span>
+                <h3>Field operations</h3>
+                <p>Capture activities, worker assignments, irrigation, field inputs, and maintenance.</p>
+            </article>
+            <article class="card">
+                <span class="icon">📦</span>
+                <h3>Inventory</h3>
+                <p>Track crop output, product movement, input consumption, and stock records.</p>
+            </article>
+            <article class="card">
+                <span class="icon">📊</span>
+                <h3>Insights</h3>
+                <p>View performance trends, financial summaries, and harvest-to-sale visibility.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="operations" class="section">
+    <div class="container grid-2">
+        <div class="panel">
+            <span class="eyebrow">Core workflows</span>
+            <h3>From field to finance</h3>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <span class="timeline-bullet"></span>
+                    <div>
+                        <strong>Farm and plot setup</strong>
+                        <span class="muted">Create the operational structure for every farm unit.</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <span class="timeline-bullet"></span>
+                    <div>
+                        <strong>Season and crop cycle planning</strong>
+                        <span class="muted">Plan growing periods, crop activities, and production outcomes.</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <span class="timeline-bullet"></span>
+                    <div>
+                        <strong>Harvest and movement</strong>
+                        <span class="muted">Track harvest records, quality controls, and stock movement.</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <span class="timeline-bullet"></span>
+                    <div>
+                        <strong>Cashflow and profitability</strong>
+                        <span class="muted">Connect operating costs, labour, equipment, and farm income.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <span class="eyebrow">Why it works</span>
+            <h3>Designed for small and medium-scale farming businesses.</h3>
+            <ul class="list">
+                <li><span>Clear farm ownership model</span><span class="meta-badge">Secure</span></li>
+                <li><span>ERPNext-backed transactional flows</span><span class="meta-badge">Integrated</span></li>
+                <li><span>Responsive daily-use workflow layout</span><span class="meta-badge">Usable</span></li>
+                <li><span>Simple farmer-first dashboard</span><span class="meta-badge">Efficient</span></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section id="insights" class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Business monitoring</span>
+                <h2 class="section-title">Keep production, finance, and operations aligned.</h2>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <article class="card">
+                <h3>Production indices</h3>
+                <p>Monitor farm output, crop yield performance, and operational efficiency.</p>
+            </article>
+            <article class="card">
+                <h3>Expense guidance</h3>
+                <p>Review farm budget performance and understand changes across seasons.</p>
+            </article>
+            <article class="card">
+                <h3>Resource planning</h3>
+                <p>Manage equipment, labour, inputs, and seasonal requirements more clearly.</p>
+            </article>
+        </div>
+    </div>
+</section>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

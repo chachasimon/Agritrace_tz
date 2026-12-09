@@ -1,7 +1,7 @@
 // Copyright (c) 2026, aakvatech limited and contributors
 // For license information, please see license.txt
 
-frappe.query_reports["AgriTrace Farm Financial Performance Report"] = {
+frappe.query_reports["Agritsssrace Farm Financial Performance Report"] = {
     filters: [
         {
             fieldname: "farmer",

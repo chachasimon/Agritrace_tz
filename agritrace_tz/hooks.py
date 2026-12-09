@@ -14,20 +14,17 @@ permission_query_conditions = {
     "Crop Cycle": "agritrace_tz.agritrace_tz.permission.get_crop_cycle_query",
     "Agricultural Activity": "agritrace_tz.agritrace_tz.permission.get_agricultural_activity_query",
     "Farm Worker": "agritrace_tz.agritrace_tz.permission.get_farm_worker_query",
-    "Farm Worker Payment": "agritrace_tz.agritrace_tz.permission.get_farm_worker_payment_query",
     "Farm Budget": "agritrace_tz.agritrace_tz.permission.get_farm_budget_query",
     "Farm Expense": "agritrace_tz.agritrace_tz.permission.get_farm_expense_query",
     "Farm Income": "agritrace_tz.agritrace_tz.permission.get_farm_income_query",
     "Harvest Record": "agritrace_tz.agritrace_tz.permission.get_harvest_record_query",
     "Soil Test": "agritrace_tz.agritrace_tz.permission.get_soil_test_query",
     "Irrigation Records": "agritrace_tz.agritrace_tz.permission.get_irrigation_records_query",
-    "Work Record": "agritrace_tz.agritrace_tz.permission.get_work_record_query",
-    "Produce Loss Record": "agritrace_tz.agritrace_tz.permission.get_produce_loss_record_query",
-    "Produce Quality Inspection": "agritrace_tz.agritrace_tz.permission.get_produce_quality_inspection_query",
+    "Produce loss record": "agritrace_tz.agritrace_tz.permission.get_produce_loss_record_query",
+    "Produce quality Inspection": "agritrace_tz.agritrace_tz.permission.get_produce_quality_inspection_query",
     "Paste And Disease Observation": "agritrace_tz.agritrace_tz.permission.get_paste_and_disease_observation_query",
-    "Farm Equipment Usage": "agritrace_tz.agritrace_tz.permission.get_farm_equipment_usage_query",
+    "Farm Equipment usage": "agritrace_tz.agritrace_tz.permission.get_farm_equipment_usage_query",
     "Farm Worker Assignment": "agritrace_tz.agritrace_tz.permission.get_farm_worker_assignment_query",
-    "Farm Activity": "agritrace_tz.agritrace_tz.permission.get_farm_activity_query",
     "Crop": "agritrace_tz.agritrace_tz.permission.get_crop_query",
     "Farm Activity Type": "agritrace_tz.agritrace_tz.permission.get_farm_activity_type_query",
     "Warehouse": "agritrace_tz.agritrace_tz.permission.get_warehouse_query",
@@ -39,11 +36,13 @@ permission_query_conditions = {
     "Purchase Order": "agritrace_tz.agritrace_tz.permission.get_purchase_order_query",
     "Purchase Receipt": "agritrace_tz.agritrace_tz.permission.get_purchase_receipt_query",
     "Purchase Invoice": "agritrace_tz.agritrace_tz.permission.get_purchase_invoice_query",
+    "Payment Entry": "agritrace_tz.agritrace_tz.permission.get_payment_entry_query",
     "Stock Entry": "agritrace_tz.agritrace_tz.permission.get_stock_entry_query",
     "Sales Order": "agritrace_tz.agritrace_tz.permission.get_sales_order_query",
     "Sales Invoice": "agritrace_tz.agritrace_tz.permission.get_sales_invoice_query",
     "Supplier": "agritrace_tz.agritrace_tz.permission.get_supplier_query",
     "Customer": "agritrace_tz.agritrace_tz.permission.get_customer_query",
+    "Budget": "agritrace_tz.agritrace_tz.permission.get_budget_query",
 }
 
 
@@ -55,20 +54,17 @@ has_permission = {
     "Crop Cycle": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Agricultural Activity": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Worker": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Farm Worker Payment": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Budget": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Expense": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Income": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Harvest Record": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Soil Test": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Irrigation Records": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Work Record": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Produce Loss Record": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Produce Quality Inspection": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Produce loss record": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Produce quality Inspection": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Paste And Disease Observation": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Farm Equipment Usage": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Farm Equipment usage": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Worker Assignment": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
-    "Farm Activity": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Crop": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Activity Type": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Warehouse": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
@@ -80,11 +76,13 @@ has_permission = {
     "Purchase Order": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Purchase Receipt": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Purchase Invoice": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Payment Entry": "agritrace_tz.agritrace_tz.permission.has_payment_entry_permission",
     "Stock Entry": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Sales Order": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Sales Invoice": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Supplier": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Customer": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Budget": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
 }
 
 
@@ -108,10 +106,7 @@ doc_events = {
     "Farm Worker": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
-    "Farm Worker Payment": {
-        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
-    },
-    "Farm Budget": {
+        "Farm Budget": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
     "Farm Expense": {
@@ -129,19 +124,16 @@ doc_events = {
     "Irrigation Records": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
-    "Work Record": {
+    "Produce loss record": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
-    "Produce Loss Record": {
-        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
-    },
-    "Produce Quality Inspection": {
+    "Produce quality Inspection": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
     "Paste And Disease Observation": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
-    "Farm Equipment Usage": {
+    "Farm Equipment usage": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
     "Farm Worker Assignment": {
@@ -153,6 +145,11 @@ doc_events = {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
         "validate": "agritrace_tz.agritrace_tz.warehouse.validate_warehouse"
     },
+
+    "Budget": {
+    "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
+    },
+
     "Asset": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
         "validate": "agritrace_tz.agritrace_tz.asset.validate_asset"
@@ -186,8 +183,12 @@ doc_events = {
         "validate": "agritrace_tz.agritrace_tz.stock_entry.validate_stock_entry"
     },
     "Purchase Invoice": {
-        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
-        "validate": "agritrace_tz.agritrace_tz.purchase_invoice.validate_purchase_invoice"
+    "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
+    "validate": "agritrace_tz.agritrace_tz.purchase_invoice.validate_purchase_invoice",
+    "before_submit": "agritrace_tz.agritrace_tz.purchase_invoice.validate_monthly_worker_salary_invoice"
+    },
+    "Payment Entry": {
+    "validate": "agritrace_tz.agritrace_tz.payment_entry.validate_farmer_salary_payment"
     },
     "Sales Order": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
@@ -198,12 +199,19 @@ doc_events = {
         "validate": "agritrace_tz.agritrace_tz.sales_invoice.validate_sales_invoice"
     },
 
-    # Supplier and Customer keep their dedicated ownership validation
+       # Supplier and Customer keep their dedicated ownership validation
     "Supplier": {
         "before_validate": "agritrace_tz.agritrace_tz.party.validate_party_ownership"
     },
     "Customer": {
         "before_validate": "agritrace_tz.agritrace_tz.party.validate_party_ownership"
+    },
+
+    # Farm worker payment accounting
+        "Journal Entry": {
+        "validate": "agritrace_tz.agritrace_tz.farm_worker_payment.validate_worker_payment_journal_entry",
+        "on_submit": "agritrace_tz.agritrace_tz.farm_worker_payment.on_journal_entry_submit",
+        "on_cancel": "agritrace_tz.agritrace_tz.farm_worker_payment.on_journal_entry_cancel"
     }
 }
 
@@ -211,10 +219,7 @@ scheduler_events = {
     "hourly": [
         "agritrace_tz.tasks.check_farm_budget_alerts"
     ],
-    "daily": [
-        "agritrace_tz.tasks.check_worker_payment_reminders"
-    ]
-}
+    }
 # Apps
 # ------------------
 
@@ -263,6 +268,9 @@ scheduler_events = {
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+    "Budget": "public/js/budget.js"
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -277,7 +285,7 @@ scheduler_events = {
 # ----------
 
 # application home page (will override Website Settings)
-# home_page = "login"
+home_page = "index"
 
 # website user home page (by Role)
 # role_home_page = {

@@ -1,0 +1,74 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<div class="dashboard-page">
+    <div class="container dashboard-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>Agritrace TZ</strong>
+                    <small>Farmer portal</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+                <a class="nav-item" href="/my-farms"><span>🌾</span> My farms</a>
+                <a class="nav-item" href="/crop-planning"><span>🧾</span> Crop planning</a>
+                <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+                <a class="nav-item" href="/financials"><span>💰</span> Financials</a>
+                <a class="nav-item active" href="/inventory"><span>📦</span> Inventory</a>
+                <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">Stock</span>
+                    <h1 class="dashboard-title">Inventory overview</h1>
+                </div>
+                <a class="button primary" href="/operations">Check production flow</a>
+            </div>
+
+            <section class="panel">
+                <h3>Inventory status</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Location</th>
+                                <th>Qty</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Maize seed</td>
+                                <td>North Plot</td>
+                                <td>120 bags</td>
+                                <td>Healthy</td>
+                            </tr>
+                            <tr>
+                                <td>Fertilizer</td>
+                                <td>Central farm</td>
+                                <td>32 bags</td>
+                                <td>Low</td>
+                            </tr>
+                            <tr>
+                                <td>Rice paddy</td>
+                                <td>River Basin</td>
+                                <td>410 kg</td>
+                                <td>Ready</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

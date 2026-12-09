@@ -337,8 +337,6 @@ def get_supplier_query(user=None):
 def get_customer_query(user=None):
     return get_farmer_permission_query("Customer", user)
 
-def get_farm_worker_payment_query(user=None):
-    return get_farmer_permission_query("Farm Worker Payment", user)
 
 
 def get_farm_budget_query(user=None):
@@ -365,16 +363,13 @@ def get_irrigation_records_query(user=None):
     return get_farmer_permission_query("Irrigation Records", user)
 
 
-def get_work_record_query(user=None):
-    return get_farmer_permission_query("Work Record", user)
-
 
 def get_produce_loss_record_query(user=None):
-    return get_farmer_permission_query("Produce Loss Record", user)
+    return get_farmer_permission_query("Produce loss record", user)
 
 
 def get_produce_quality_inspection_query(user=None):
-    return get_farmer_permission_query("Produce Quality Inspection", user)
+    return get_farmer_permission_query("Produce quality Inspection", user)
 
 
 def get_paste_and_disease_observation_query(user=None):
@@ -382,15 +377,12 @@ def get_paste_and_disease_observation_query(user=None):
 
 
 def get_farm_equipment_usage_query(user=None):
-    return get_farmer_permission_query("Farm Equipment Usage", user)
+    return get_farmer_permission_query("Farm Equipment usage", user)
 
 
 def get_farm_worker_assignment_query(user=None):
     return get_farmer_permission_query("Farm Worker Assignment", user)
 
-
-def get_farm_activity_query(user=None):
-    return get_farmer_permission_query("Farm Activity", user)
 
 
 def get_crop_query(user=None):
@@ -436,6 +428,119 @@ def get_purchase_receipt_query(user=None):
 def get_purchase_invoice_query(user=None):
     return get_farmer_permission_query("Purchase Invoice", user)
 
+def get_payment_entry_query(user=None):
+    user = user or frappe.session.user
+
+    if is_privileged_user(user):
+        return ""
+
+    if not user or user == "Guest":
+        return "1=0"
+
+    roles = frappe.get_roles(user)
+
+    if "Farmer" not in roles:
+        return ""
+
+    farmer = get_linked_farmer(user)
+
+    if not farmer:
+        return "1=0"
+
+    escaped_farmer = frappe.db.escape(farmer)
+
+    return f"""
+        `tabPayment Entry`.`custom_farmer` = {escaped_farmer}
+        AND `tabPayment Entry`.`payment_type` = 'Pay'
+        AND `tabPayment Entry`.`party_type` = 'Supplier'
+
+        AND EXISTS (
+            SELECT 1
+            FROM `tabPayment Entry Reference` ref
+            WHERE ref.parent = `tabPayment Entry`.name
+                AND ref.parenttype = 'Payment Entry'
+                AND ref.parentfield = 'references'
+        )
+
+        AND NOT EXISTS (
+            SELECT 1
+            FROM `tabPayment Entry Reference` ref
+            LEFT JOIN `tabPurchase Invoice` pi
+                ON pi.name = ref.reference_name
+                AND ref.reference_doctype = 'Purchase Invoice'
+            LEFT JOIN `tabFarm Worker` worker
+                ON worker.name = pi.custom_farm_worker
+            LEFT JOIN `tabFarm` farm
+                ON farm.name = pi.custom_farm
+            WHERE ref.parent = `tabPayment Entry`.name
+                AND ref.parenttype = 'Payment Entry'
+                AND ref.parentfield = 'references'
+                AND (
+                    ref.reference_doctype != 'Purchase Invoice'
+                    OR pi.name IS NULL
+                    OR pi.docstatus != 1
+                    OR COALESCE(pi.custom_farmer, '') != {escaped_farmer}
+                    OR pi.custom_farm_worker IS NULL
+                    OR pi.custom_salary_month IS NULL
+                    OR COALESCE(pi.supplier, '') !=
+                       COALESCE(`tabPayment Entry`.party, '')
+                    OR worker.name IS NULL
+                    OR COALESCE(worker.farmer, '') != {escaped_farmer}
+                    OR COALESCE(worker.supplier, '') !=
+                       COALESCE(pi.supplier, '')
+                    OR COALESCE(worker.custom_farm, '') !=
+                       COALESCE(pi.custom_farm, '')
+                    OR farm.name IS NULL
+                    OR COALESCE(farm.farmer, '') != {escaped_farmer}
+                )
+        )
+    """
+
+def has_payment_entry_permission(doc, user=None, ptype=None):
+    user = user or frappe.session.user
+    ptype = ptype or "read"
+
+    if is_privileged_user(user):
+        return True
+
+    if not user or user == "Guest":
+        return False
+
+    roles = frappe.get_roles(user)
+
+    if "Farmer" not in roles:
+        return None
+
+    if ptype not in FARMER_ALLOWED_PERMISSIONS:
+        return False
+
+    farmer = get_linked_farmer(user)
+
+    if not farmer:
+        return False
+
+    # Frappe Role Permissions still control actual creation.
+    if doc.is_new():
+        return ptype == "create"
+
+    if not doc.name:
+        return False
+
+    condition = get_payment_entry_query(user)
+
+    result = frappe.db.sql(
+        f"""
+        SELECT pe.name
+        FROM `tabPayment Entry` AS pe
+        WHERE pe.name = %s
+        AND {condition.replace("`tabPayment Entry`", "pe")}
+        LIMIT 1
+        """,
+        (doc.name,),
+        as_dict=True
+    )
+
+    return bool(result)
 
 def get_stock_entry_query(user=None):
     return get_farmer_permission_query("Stock Entry", user)
@@ -447,3 +552,7 @@ def get_sales_order_query(user=None):
 
 def get_sales_invoice_query(user=None):
     return get_farmer_permission_query("Sales Invoice", user)
+
+
+def get_budget_query(user=None):
+    return get_farmer_permission_query("Budget", user)

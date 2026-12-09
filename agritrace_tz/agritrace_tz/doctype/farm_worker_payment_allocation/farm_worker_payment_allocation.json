@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 0,
+ "creation": "2026-12-01 18:17:38.053318",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "farm_worker_assignment",
+  "task_row_name",
+  "farm_worker",
+  "activity_type",
+  "work_date",
+  "quantity_worked",
+  "rate_per_task",
+  "task_wages",
+  "allocated_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "farm_worker_assignment",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Farm Worker Assignment",
+   "options": "Farm Worker Assignment",
+   "reqd": 1
+  },
+  {
+   "fieldname": "task_row_name",
+   "fieldtype": "Data",
+   "label": "Task Row ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "farm_worker",
+   "fieldtype": "Link",
+   "label": "Farm Worker",
+   "options": "Farm Worker",
+   "reqd": 1
+  },
+  {
+   "fieldname": "activity_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Activity Type",
+   "options": "Farm Activity Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "work_date",
+   "fieldtype": "Date",
+   "label": "Work Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quantity_worked",
+   "fieldtype": "Float",
+   "label": "Acres Worked",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rate_per_task",
+   "fieldtype": "Currency",
+   "label": "Rate Per Acre",
+   "reqd": 1
+  },
+  {
+   "fieldname": "task_wages",
+   "fieldtype": "Currency",
+   "label": "Task Wages",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allocated_amount",
+   "fieldtype": "Currency",
+   "label": "Allocated Amount",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 18:43:27.519049",
+ "modified_by": "Administrator",
+ "module": "Agritrace Tz",
+ "name": "Farm Worker Payment Allocation",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

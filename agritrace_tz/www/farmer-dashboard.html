@@ -1,0 +1,108 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<div class="dashboard-page">
+    <div class="container dashboard-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>Agritrace TZ</strong>
+                    <small>Farmer portal</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item active" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+                <a class="nav-item" href="/my-farms"><span>🌾</span> My farms</a>
+                <a class="nav-item" href="/crop-planning"><span>🧾</span> Crop planning</a>
+                <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+                <a class="nav-item" href="/financials"><span>💰</span> Financials</a>
+                <a class="nav-item" href="/inventory"><span>📦</span> Inventory</a>
+                <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+            </nav>
+
+            <div class="sidebar-card">
+                <small class="eyebrow">Current session</small>
+                <strong>{{ frappe.session.user }}</strong>
+                <p>Farmer workspace</p>
+            </div>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">Operations summary</span>
+                    <h1 class="dashboard-title">Farmer dashboard</h1>
+                </div>
+                <a class="button primary" href="/crop-planning">Plan crop cycle</a>
+            </div>
+
+            <div class="alert alert-loading" data-dashboard-loading>Loading your farm summary...</div>
+            <div class="alert alert-error hidden" data-dashboard-error></div>
+            <div class="alert alert-empty hidden" data-dashboard-empty>No farm records are available for this user yet.</div>
+
+            <section class="kpi-grid" data-dashboard-summary>
+                <article class="kpi-card">
+                    <small>Active farms</small>
+                    <strong data-metric="farm_count">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <small>Crop cycles</small>
+                    <strong data-metric="crop_cycle_count">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <small>Activities</small>
+                    <strong data-metric="activity_count">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <small>Income this year</small>
+                    <strong data-metric="income_total">TSh 0</strong>
+                </article>
+            </section>
+
+            <section class="dashboard-layout">
+                <div class="panel">
+                    <h3>Production snapshot</h3>
+                    <ul class="list" data-activity-list>
+                        <li><span>Harvest records</span><span class="meta-badge" data-metric="harvest_count">0</span></li>
+                        <li><span>Expense total</span><span class="meta-badge" data-metric="expense_total">TSh 0</span></li>
+                        <li><span>Farm status</span><span class="meta-badge">Ready</span></li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Priority actions</h3>
+                    <ul class="list" data-priority-list>
+                        <li><span>Review farm setup</span><span class="meta-badge">Today</span></li>
+                        <li><span>Confirm field activity</span><span class="meta-badge">This week</span></li>
+                        <li><span>Check inventory</span><span class="meta-badge">Due</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>Recent farm activity</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Record</th>
+                                <th>Farm</th>
+                                <th>Harvest date</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody data-recent-activity>
+                            <tr>
+                                <td colspan="4">Loading activity...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<div class="dashboard-page">
+    <div class="container dashboard-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>Agritrace TZ</strong>
+                    <small>Farmer portal</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+                <a class="nav-item" href="/my-farms"><span>🌾</span> My farms</a>
+                <a class="nav-item active" href="/crop-planning"><span>🧾</span> Crop planning</a>
+                <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+                <a class="nav-item" href="/financials"><span>💰</span> Financials</a>
+                <a class="nav-item" href="/inventory"><span>📦</span> Inventory</a>
+                <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">Planning</span>
+                    <h1 class="dashboard-title">Crop planning</h1>
+                </div>
+                <a class="button primary" href="/operations">Start activity</a>
+            </div>
+
+            <section class="dashboard-layout">
+                <div class="panel">
+                    <h3>Season overview</h3>
+                    <ul class="list">
+                        <li><span>Maize</span><span class="meta-badge">8.2 t/ha</span></li>
+                        <li><span>Rice</span><span class="meta-badge">6.6 t/ha</span></li>
+                        <li><span>Sunflower</span><span class="meta-badge">5.1 t/ha</span></li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Upcoming milestones</h3>
+                    <ul class="list">
+                        <li><span>Irrigation review</span><span class="meta-badge">This week</span></li>
+                        <li><span>Harvest readiness</span><span class="meta-badge">2 weeks</span></li>
+                        <li><span>Input procurement</span><span class="meta-badge">Due soon</span></li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

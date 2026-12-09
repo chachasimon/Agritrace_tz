@@ -9,8 +9,8 @@
  "field_order": [
   "assigment_section",
   "budget_name",
-  "farmer",
   "farm",
+  "farmer",
   "agriculture_season",
   "column_break_wfna",
   "crop_cycle",
@@ -33,15 +33,13 @@
    "fieldname": "farmer",
    "fieldtype": "Link",
    "label": "Farmer",
-   "options": "Farmer",
-   "reqd": 1
+   "options": "Farmer"
   },
   {
    "fieldname": "farm",
    "fieldtype": "Link",
    "label": "Farm",
-   "options": "Farm",
-   "reqd": 1
+   "options": "Farm"
   },
   {
    "fieldname": "column_break_wfna",
@@ -74,11 +72,11 @@
    "unique": 1
   },
   {
+   "fetch_from": "crop_cycle.agricultural_season",
    "fieldname": "agriculture_season",
    "fieldtype": "Link",
    "label": "Agriculture Season",
-   "options": "Agricultural Season",
-   "reqd": 1
+   "options": "Agricultural Season"
   },
   {
    "fieldname": "budget_start_date",
@@ -117,7 +115,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 15:14:00.411616",
+ "modified": "2026-11-19 10:20:50.578685",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Budget",

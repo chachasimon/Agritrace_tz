@@ -16,8 +16,7 @@
   "column_break_cgtu",
   "worker_type",
   "employment_date",
-  "payment_type",
-  "default_wage"
+  "payment_type"
  ],
  "fields": [
   {
@@ -40,6 +39,7 @@
    "options": "Farmer"
   },
   {
+   "fetch_from": "farmer.phone_number",
    "fieldname": "phone_number",
    "fieldtype": "Data",
    "label": "Phone Number"
@@ -75,18 +75,13 @@
    "fieldname": "payment_type",
    "fieldtype": "Select",
    "label": "Payment Type",
-   "options": "Daily\nMonthly\nPer Task"
-  },
-  {
-   "fieldname": "default_wage",
-   "fieldtype": "Currency",
-   "label": "Default Wage"
+   "options": "Per Task\nDaily\nMonthly"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 10:29:41.957665",
+ "modified": "2026-12-08 11:11:12.366402",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Worker",

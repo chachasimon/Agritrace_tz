@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 
 def validate_sales_invoice(doc, method=None):
@@ -48,6 +49,7 @@ def validate_farm(doc):
                 doc.custom_farmer
             )
         )
+
     user = frappe.session.user
     roles = frappe.get_roles(user)
 
@@ -69,6 +71,7 @@ def validate_farm(doc):
                 _("You can only create Sales Invoices for your own farm.")
             )
 
+
 def validate_items(doc):
     if not doc.items:
         frappe.throw(_("Please add at least one item."))
@@ -78,6 +81,123 @@ def validate_items(doc):
         validate_item_farm(doc, row)
         validate_item_crop_cycle(row)
         validate_harvest_record(row)
+
+    validate_harvest_quantities(doc)
+
+
+def validate_harvest_quantities(doc):
+    # Sales returns do not reserve additional harvested quantities.
+    # ERPNext handles return quantities against the original invoice.
+    if doc.is_return:
+        return
+
+    harvest_rows = {}
+
+    # Group invoice rows by Harvest Record.
+    for row in doc.items:
+        harvest_name = row.custom_harvest_record
+
+        if harvest_name not in harvest_rows:
+            harvest_rows[harvest_name] = []
+
+        harvest_rows[harvest_name].append(row)
+
+    for harvest_name, rows in harvest_rows.items():
+
+        harvest = frappe.get_doc("Harvest Record", harvest_name)
+
+        # Only accepted grades can be sold.
+        accepted_quantity = sum(
+            flt(detail.quantity)
+            for detail in harvest.harvest_detail
+            if detail.produce_grade in ("Grade A", "Grade B", "Grade C")
+        )
+
+        if accepted_quantity <= 0:
+            frappe.throw(
+                _("Harvest Record {0} has no accepted produce.")
+                .format(harvest_name)
+            )
+
+        # Verify the linked Stock Entry.
+        stock_entry = frappe.get_doc(
+            "Stock Entry",
+            harvest.stock_entry
+        )
+
+        if stock_entry.docstatus != 1:
+            frappe.throw(
+                _("The Stock Entry for Harvest Record {0} must be submitted.")
+                .format(harvest_name)
+            )
+
+        if stock_entry.purpose != "Material Receipt":
+            frappe.throw(
+                _("Harvest Record {0} must be linked to a Material Receipt.")
+                .format(harvest_name)
+            )
+
+        item_code = rows[0].item_code
+
+        received_quantity = sum(
+            flt(item.transfer_qty)
+            for item in stock_entry.items
+            if item.item_code == item_code
+        )
+
+        if abs(received_quantity - accepted_quantity) > 0.000001:
+            frappe.throw(
+                _("Stock Entry quantity does not match the accepted harvest quantity for {0}.")
+                .format(harvest_name)
+            )
+
+        # Calculate the quantity being invoiced now.
+        current_quantity = sum(
+            flt(row.stock_qty)
+            if flt(row.stock_qty)
+            else flt(row.qty) * flt(row.conversion_factor)
+            for row in rows
+        )
+
+        # Count:
+        # - Normal Draft invoices
+        # - Normal Submitted invoices
+        # - Submitted Sales Returns (negative quantities)
+        #
+        # Draft and Cancelled returns must not restore stock.
+        previous_quantity = frappe.db.sql("""
+            SELECT COALESCE(SUM(sii.stock_qty), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
+            WHERE sii.custom_harvest_record = %s
+                AND si.name != %s
+                AND (
+                    (
+                        si.docstatus IN (0, 1)
+                        AND si.is_return = 0
+                    )
+                    OR
+                    (
+                        si.docstatus = 1
+                        AND si.is_return = 1
+                    )
+                )
+        """, (harvest_name, doc.name or ""))[0][0]
+
+        remaining_quantity = (
+            accepted_quantity - flt(previous_quantity)
+        )
+
+        if current_quantity > remaining_quantity + 0.000001:
+            frappe.throw(
+                _("Harvest Record {0} has only {1} {2} remaining for invoicing.")
+                .format(
+                    harvest_name,
+                    max(remaining_quantity, 0),
+                    harvest.uom
+                )
+            )
 
 
 def validate_item_farmer(doc, row):

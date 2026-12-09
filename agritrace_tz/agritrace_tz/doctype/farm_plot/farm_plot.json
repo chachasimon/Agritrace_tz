@@ -13,6 +13,7 @@
   "plot_size",
   "column_break_ikkf",
   "farm",
+  "farmer",
   "area_unit",
   "soil_type",
   "irigation_section",
@@ -95,12 +96,18 @@
    "fieldname": "irigation_section",
    "fieldtype": "Section Break",
    "label": "Irrigation"
+  },
+  {
+   "fieldname": "farmer",
+   "fieldtype": "Link",
+   "label": "Farmer",
+   "options": "Farmer"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 11:28:44.650891",
+ "modified": "2026-11-17 17:45:21.610217",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Plot",

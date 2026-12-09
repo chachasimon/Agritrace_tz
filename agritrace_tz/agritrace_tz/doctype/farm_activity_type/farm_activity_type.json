@@ -10,6 +10,7 @@
   "activities_section",
   "activity_type_name",
   "activity_category",
+  "wage_per_acre",
   "description",
   "is_active"
  ],
@@ -45,12 +46,17 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Is_Active"
+  },
+  {
+   "fieldname": "wage_per_acre",
+   "fieldtype": "Currency",
+   "label": "Wage Per Acre"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 12:45:47.067978",
+ "modified": "2026-11-26 19:52:00.270334",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Activity Type",

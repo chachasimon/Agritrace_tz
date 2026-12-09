@@ -12,7 +12,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-11-07 15:40:12.203072",
+ "modified": "2026-11-16 10:29:38.414471",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "AgriTrace Crop Production Report",
@@ -24,6 +24,12 @@
  "roles": [
   {
    "role": "System Manager"
+  },
+  {
+   "role": "AgriTrace Manager"
+  },
+  {
+   "role": "Farmer"
   }
  ],
  "snapshot_report": 0,

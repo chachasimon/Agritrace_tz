@@ -19,7 +19,9 @@ class HarvestRecord(Document):
         self.validate_uom()
         self.validate_harvest_details()
         self.calculate_total_quantity()
-
+    
+    def on_submit(self):
+        self._create_stock_entry()
     # --------------------------------------------------
     # FARMER VALIDATION
     # --------------------------------------------------
@@ -208,24 +210,25 @@ class HarvestRecord(Document):
             for row in self.harvest_detail
         )
 
-    # ==================================================
+        # ==================================================
     # HARVEST TO ERPNext STOCK ENTRY INTEGRATION
     # ==================================================
 
     @frappe.whitelist()
     def create_stock_entry(self):
 
+        self.check_permission("write")
+        self.reload()
+
+        return self._create_stock_entry()
+
+    def _create_stock_entry(self):
+
         # Ensure Harvest Record is saved
         if not self.name:
             frappe.throw(
                 _("Please save the Harvest Record first.")
             )
-
-        # Check permission
-        self.check_permission("write")
-
-        # Reload latest saved document
-        self.reload()
 
         # Prevent duplicate Stock Entry
         if self.stock_entry:
@@ -237,15 +240,22 @@ class HarvestRecord(Document):
         # Re-run Harvest Record validations
         self.validate()
 
-        # Calculate total quantity from all grades
-        total_quantity = sum(
+        # Calculate accepted and rejected quantities separately
+        accepted_quantity = sum(
             flt(row.quantity)
             for row in self.harvest_detail
+            if row.produce_grade in ("Grade A", "Grade B", "Grade C")
         )
 
-        if total_quantity <= 0:
+        rejected_quantity = sum(
+            flt(row.quantity)
+            for row in self.harvest_detail
+            if row.produce_grade == "Rejected"
+        )
+
+        if accepted_quantity <= 0:
             frappe.throw(
-                _("Total Harvest Quantity must be greater than zero.")
+                _("There is no accepted produce available for inventory.")
             )
 
         # Get Crop from Crop Cycle
@@ -293,8 +303,13 @@ class HarvestRecord(Document):
                 .format(item.stock_uom)
             )
 
-        # Get produce warehouse
-        warehouse_name = "Agritrace Produce Warehouse - AL"
+        # Get selected Produce Warehouse
+        warehouse_name = self.custom_produce_warehouse
+
+        if not warehouse_name:
+            frappe.throw(
+                _("Please select a Produce Warehouse first.")
+            )
 
         warehouse = frappe.db.get_value(
             "Warehouse",
@@ -311,10 +326,10 @@ class HarvestRecord(Document):
 
         if not warehouse:
             frappe.throw(
-                _("AgriTrace Produce Warehouse does not exist.")
+                _("Selected Produce Warehouse does not exist.")
             )
 
-        # Validate warehouse ownership
+        # Validate AgriTrace Warehouse
         if not warehouse.custom_is_agritrace_warehouse:
             frappe.throw(
                 _("Selected Warehouse is not an AgriTrace Warehouse.")
@@ -344,7 +359,7 @@ class HarvestRecord(Document):
                 _("Material Receipt Stock Entry Type does not exist.")
             )
 
-        # Create Stock Entry document
+        # Create Stock Entry
         stock_entry = frappe.new_doc("Stock Entry")
 
         stock_entry.stock_entry_type = "Material Receipt"
@@ -354,15 +369,16 @@ class HarvestRecord(Document):
 
         stock_entry.custom_farmer = self.farmer
         stock_entry.custom_farm = self.farm
+        stock_entry.custom_farm_plot = self.plot
 
         stock_entry.posting_date = self.harvest_date
 
-        # Add one item line containing total harvest quantity
+        # Add accepted produce to inventory
         stock_entry.append(
             "items",
             {
                 "item_code": item_code,
-                "qty": total_quantity,
+                "qty": accepted_quantity,
                 "uom": self.uom,
                 "stock_uom": item.stock_uom,
                 "conversion_factor": 1,
@@ -370,7 +386,7 @@ class HarvestRecord(Document):
             }
         )
 
-        # Save as Draft
+        # Save Stock Entry as Draft
         stock_entry.insert()
 
         # Link Stock Entry to Harvest Record
@@ -382,6 +398,8 @@ class HarvestRecord(Document):
         return {
             "stock_entry": stock_entry.name,
             "status": stock_entry.docstatus,
-            "total_quantity": total_quantity,
-            "item_code": item_code
+            "accepted_quantity": accepted_quantity,
+            "rejected_quantity": rejected_quantity,
+            "item_code": item_code,
+            "warehouse": warehouse_name
         }

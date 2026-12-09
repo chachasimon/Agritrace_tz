@@ -1,0 +1,57 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<div class="dashboard-page">
+    <div class="container dashboard-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>Agritrace TZ</strong>
+                    <small>Farmer portal</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+                <a class="nav-item" href="/my-farms"><span>🌾</span> My farms</a>
+                <a class="nav-item" href="/crop-planning"><span>🧾</span> Crop planning</a>
+                <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+                <a class="nav-item active" href="/financials"><span>💰</span> Financials</a>
+                <a class="nav-item" href="/inventory"><span>📦</span> Inventory</a>
+                <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">Finance</span>
+                    <h1 class="dashboard-title">Financial summary</h1>
+                </div>
+                <a class="button primary" href="/reports">View reports</a>
+            </div>
+
+            <section class="dashboard-layout">
+                <div class="panel">
+                    <h3>Cashflow</h3>
+                    <ul class="list">
+                        <li><span>Income</span><span class="meta-badge">TSh 4.1M</span></li>
+                        <li><span>Expenses</span><span class="meta-badge">TSh 2.3M</span></li>
+                        <li><span>Net margin</span><span class="meta-badge">TSh 1.8M</span></li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Critical items</h3>
+                    <ul class="list">
+                        <li><span>Seed procurement</span><span class="meta-badge">Due</span></li>
+                        <li><span>Worker wages</span><span class="meta-badge">Pending</span></li>
+                        <li><span>Equipment repair</span><span class="meta-badge">Planned</span></li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

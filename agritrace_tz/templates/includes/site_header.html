@@ -1,0 +1,33 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/" aria-label="Agritrace TZ home">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Agritrace TZ</span>
+        </a>
+
+        <nav class="nav-menu" data-nav-menu>
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/#features">Features</a>
+            <a class="nav-link" href="/#operations">Operations</a>
+            <a class="nav-link" href="/#insights">Insights</a>
+            {% if frappe.session.user != "Guest" %}
+            <a class="nav-link" href="/farmer-dashboard">Dashboard</a>
+            {% endif %}
+        </nav>
+
+        <div class="header-actions">
+            {% if frappe.session.user != "Guest" %}
+            <a class="button secondary" href="/farmer-dashboard">Open dashboard</a>
+            <a class="button ghost" href="/logout">Logout</a>
+            {% else %}
+            <a class="button secondary" href="{{ frappe.get_url('/login') }}">Farmer login</a>
+            <a class="button primary" href="{{ frappe.get_url('/login') }}">Get started</a>
+            {% endif %}
+            <button class="mobile-menu-button" type="button" aria-label="Toggle menu" data-mobile-menu>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>

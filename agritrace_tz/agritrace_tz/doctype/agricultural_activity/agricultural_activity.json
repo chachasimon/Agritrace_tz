@@ -12,8 +12,8 @@
   "farm",
   "farm_plot",
   "column_break_wmll",
-  "activity_title",
   "crop_cycle",
+  "activity_title",
   "activity_type",
   "activity_date",
   "section_break_ffyn",
@@ -25,7 +25,8 @@
   "total_input_cost",
   "total_labour_cost",
   "total_activity_cost",
-  "note"
+  "note",
+  "amended_from"
  ],
  "fields": [
   {
@@ -133,12 +134,23 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Agricultural Activity",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-11-05 12:29:32.436724",
+ "modified": "2026-11-18 17:28:55.517830",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Agricultural Activity",

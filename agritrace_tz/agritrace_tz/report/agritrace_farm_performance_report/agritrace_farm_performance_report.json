@@ -11,8 +11,9 @@
  "filters": [],
  "idx": 0,
  "is_standard": "Yes",
-  "letter_head": null,
- "modified": "2026-11-07 15:13:25.407702",
+ "javascript": "frappe.query_reports[\"AgriTrace Farm Performance Report\"] = {\n    filters: [\n        {\n            fieldname: \"farmer\",\n            label: \"Farmer\",\n            fieldtype: \"Link\",\n            options: \"Farmer\"\n        },\n        {\n            fieldname: \"farm\",\n            label: \"Farm\",\n            fieldtype: \"Link\",\n            options: \"Farm\"\n        },\n        {\n            fieldname: \"crop\",\n            label: \"Crop\",\n            fieldtype: \"Link\",\n            options: \"Crop\"\n        },\n        {\n            fieldname: \"status\",\n            label: \"Status\",\n            fieldtype: \"Select\",\n            options: [\n                \"\",\n                \"Planned\",\n                \"Planted\",\n                \"Growing\",\n                \"Harvest\",\n                \"Completed\",\n                \"Cancelled\"\n            ]\n        }\n    ]\n};",
+ "letter_head": null,
+ "modified": "2026-11-16 10:30:45.822155",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "AgriTrace Farm Performance Report",
@@ -20,10 +21,17 @@
  "prepared_report": 0,
  "ref_doctype": "Crop Cycle",
  "report_name": "AgriTrace Farm Performance Report",
+ "report_script": "columns = [\n    {\n        \"label\": \"Crop Cycle\",\n        \"fieldname\": \"name\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Crop Cycle\",\n        \"width\": 160\n    },\n    {\n        \"label\": \"Farmer\",\n        \"fieldname\": \"farmer\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Farmer\",\n        \"width\": 150\n    },\n    {\n        \"label\": \"Farm\",\n        \"fieldname\": \"farm\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Farm\",\n        \"width\": 150\n    },\n    {\n        \"label\": \"Plot\",\n        \"fieldname\": \"plot\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Farm Plot\",\n        \"width\": 120\n    },\n    {\n        \"label\": \"Crop\",\n        \"fieldname\": \"crop\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Crop\",\n        \"width\": 130\n    },\n    {\n        \"label\": \"Season\",\n        \"fieldname\": \"agricultural_season\",\n        \"fieldtype\": \"Link\",\n        \"options\": \"Agricultural Season\",\n        \"width\": 140\n    },\n    {\n        \"label\": \"Planting Date\",\n        \"fieldname\": \"planting_date\",\n        \"fieldtype\": \"Date\",\n        \"width\": 110\n    },\n    {\n        \"label\": \"Expected Harvest\",\n        \"fieldname\": \"expected_harvest_date\",\n        \"fieldtype\": \"Date\",\n        \"width\": 130\n    },\n    {\n        \"label\": \"Actual Harvest\",\n        \"fieldname\": \"actual_harvest_date\",\n        \"fieldtype\": \"Date\",\n        \"width\": 120\n    },\n    {\n        \"label\": \"Days to Expected Harvest\",\n        \"fieldname\": \"days_to_harvest\",\n        \"fieldtype\": \"Int\",\n        \"width\": 150\n    },\n    {\n        \"label\": \"Status\",\n        \"fieldname\": \"status\",\n        \"fieldtype\": \"Data\",\n        \"width\": 110\n    }\n]\n\nconditions = {}\n\nif filters.get(\"farmer\"):\n    conditions[\"farmer\"] = filters.get(\"farmer\")\n\nif filters.get(\"farm\"):\n    conditions[\"farm\"] = filters.get(\"farm\")\n\nif filters.get(\"crop\"):\n    conditions[\"crop\"] = filters.get(\"crop\")\n\nif filters.get(\"status\"):\n    conditions[\"status\"] = filters.get(\"status\")\n\ndata = frappe.get_all(\n    \"Crop Cycle\",\n    filters=conditions,\n    fields=[\n        \"name\",\n        \"farmer\",\n        \"farm\",\n        \"plot\",\n        \"crop\",\n        \"agricultural_season\",\n        \"planting_date\",\n        \"expected_harvest_date\",\n        \"actual_harvest_date\",\n        \"status\"\n    ],\n    order_by=\"planting_date desc\"\n)\n\nfor row in data:\n    if row.expected_harvest_date:\n        row.days_to_harvest = frappe.utils.date_diff(\n            row.expected_harvest_date,\n            frappe.utils.nowdate()\n        )\n    else:\n        row.days_to_harvest = None",
  "report_type": "Script Report",
  "roles": [
   {
    "role": "System Manager"
+  },
+  {
+   "role": "AgriTrace Manager"
+  },
+  {
+   "role": "Farmer"
   }
  ],
  "snapshot_report": 0,

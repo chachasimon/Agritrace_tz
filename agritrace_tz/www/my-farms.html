@@ -1,0 +1,56 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% include "templates/includes/site_header.html" %}
+<div class="dashboard-page">
+    <div class="container dashboard-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>Agritrace TZ</strong>
+                    <small>Farmer portal</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item" href="/farmer-dashboard"><span>🏠</span> Overview</a>
+                <a class="nav-item active" href="/my-farms"><span>🌾</span> My farms</a>
+                <a class="nav-item" href="/crop-planning"><span>🧾</span> Crop planning</a>
+                <a class="nav-item" href="/operations"><span>🚜</span> Operations</a>
+                <a class="nav-item" href="/financials"><span>💰</span> Financials</a>
+                <a class="nav-item" href="/inventory"><span>📦</span> Inventory</a>
+                <a class="nav-item" href="/reports"><span>📊</span> Reports</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">Portfolio</span>
+                    <h1 class="dashboard-title">My farms</h1>
+                </div>
+                <a class="button primary" href="/operations">Add farm activity</a>
+            </div>
+
+            <section class="grid-3">
+                <article class="card">
+                    <span class="icon">🌾</span>
+                    <h3>North Plot</h3>
+                    <p>Maize and sunflower rotation. Seasonal production plan active.</p>
+                </article>
+                <article class="card">
+                    <span class="icon">🌿</span>
+                    <h3>River Basin</h3>
+                    <p>Rice cluster with irrigation monitoring and quality checks.</p>
+                </article>
+                <article class="card">
+                    <span class="icon">🐄</span>
+                    <h3>Central Farm</h3>
+                    <p>Mixed field with crop operations, labour scheduling, and equipment tracking.</p>
+                </article>
+            </section>
+        </main>
+    </div>
+</div>
+{% include "templates/includes/site_footer.html" %}
+{% endblock %}

@@ -26,6 +26,7 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Quantity",
+   "options": "Harvest record",
    "reqd": 1
   },
   {
@@ -46,7 +47,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-31 18:36:17.020873",
+ "modified": "2026-12-08 11:08:27.247554",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Harvest Detail",

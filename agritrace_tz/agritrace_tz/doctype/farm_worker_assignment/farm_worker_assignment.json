@@ -2,19 +2,19 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
- "autoname": "field:assignment_title",
+ "autoname": "hash",
+ "title_field": "worker",
  "creation": "2026-10-31 13:18:27.327014",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "assigment_section",
-  "assignment_title",
+  "farm",
   "farmer",
   "worker",
-  "farm",
   "column_break_wfna",
-  "plot",
   "crop_cycle",
+  "plot",
   "start_date",
   "end_date",
   "roles_section",
@@ -28,14 +28,7 @@
    "label": "Assigment"
   },
   {
-   "fieldname": "assignment_title",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Assignment Title",
-   "reqd": 1,
-   "unique": 1
-  },
-  {
+   "fetch_from": "crop_cycle.farmer",
    "fieldname": "farmer",
    "fieldtype": "Link",
    "label": "Farmer",
@@ -48,6 +41,7 @@
    "options": "Farm Worker"
   },
   {
+   "fetch_from": "crop_cycle.farm",
    "fieldname": "farm",
    "fieldtype": "Link",
    "label": "Farm",
@@ -58,6 +52,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "fetch_from": "crop_cycle.plot",
    "fieldname": "plot",
    "fieldtype": "Link",
    "label": "Plot",
@@ -99,7 +94,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 11:35:48.040080",
+ "modified": "2026-11-17 14:46:25.113896",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Worker Assignment",
