@@ -1,12 +1,20 @@
+import json
+
 import frappe
 from frappe.utils import flt, getdate, nowdate
 
+from agritrace_tz.agritrace_tz.worker_payroll import (
+    validate_task_settlement_route,
+)
 
-def get_assignment_payment_totals(assignment_name):
-    """Return submitted payment totals grouped by task row."""
+TASK_LABOUR_ITEM = "FARM-LABOUR-PER-TASK"
 
-    return frappe.db.sql(
-        """
+
+def get_assignment_payment_totals(assignment_name, for_update=False):
+    """Return paid totals from legacy Journal Entries and task invoices."""
+
+    totals = {}
+    journal_query = """
         SELECT
             allocation.task_row_name,
             SUM(allocation.allocated_amount) AS amount_paid
@@ -20,10 +28,458 @@ def get_assignment_payment_totals(assignment_name):
             AND allocation.farm_worker_assignment = %s
             AND journal.docstatus = 1
         GROUP BY allocation.task_row_name
-        """,
+    """
+    if for_update:
+        journal_query += " FOR UPDATE"
+
+    journal_totals = frappe.db.sql(
+        journal_query,
         (assignment_name,),
         as_dict=True
     )
+
+    for row in journal_totals:
+        totals[row.task_row_name] = flt(row.amount_paid)
+
+    invoice_query = """
+        SELECT
+            invoice.name AS invoice,
+            item.custom_farm_worker_task_row AS task_row_name,
+            SUM(COALESCE(item.base_net_amount, item.net_amount, item.amount)) AS task_amount,
+            invoice.base_grand_total AS invoice_total,
+            invoice.outstanding_amount * invoice.conversion_rate AS invoice_outstanding
+        FROM `tabPurchase Invoice Item` item
+        INNER JOIN `tabPurchase Invoice` invoice
+            ON invoice.name = item.parent
+        WHERE
+            item.parenttype = 'Purchase Invoice'
+            AND item.parentfield = 'items'
+            AND item.custom_farm_worker_assignment = %s
+            AND item.custom_farm_worker_task_row IS NOT NULL
+            AND invoice.docstatus = 1
+        GROUP BY
+            invoice.name,
+            item.custom_farm_worker_task_row,
+            invoice.base_grand_total,
+            invoice.outstanding_amount,
+            invoice.conversion_rate
+    """
+    if for_update:
+        invoice_query += " FOR UPDATE"
+
+    invoice_rows = frappe.db.sql(
+        invoice_query,
+        (assignment_name,),
+        as_dict=True,
+    )
+
+    for row in invoice_rows:
+        invoice_total = flt(row.invoice_total)
+        if invoice_total <= 0:
+            continue
+        paid_ratio = min(
+            max(
+                (invoice_total - flt(row.invoice_outstanding)) / invoice_total,
+                0,
+            ),
+            1,
+        )
+        totals[row.task_row_name] = (
+            totals.get(row.task_row_name, 0)
+            + flt(row.task_amount) * paid_ratio
+        )
+
+    return [
+        frappe._dict(task_row_name=task_row_name, amount_paid=amount)
+        for task_row_name, amount in totals.items()
+    ]
+
+
+def get_invoiced_task_row_names(
+    assignment_name,
+    exclude_invoice=None,
+    for_update=False,
+):
+    """Return task rows reserved by a draft or submitted task invoice."""
+
+    filters = ["invoice.docstatus IN (0, 1)"]
+    values = [assignment_name]
+
+    if exclude_invoice:
+        filters.append("invoice.name != %s")
+        values.append(exclude_invoice)
+
+    query = f"""
+            SELECT DISTINCT item.custom_farm_worker_task_row
+            FROM `tabPurchase Invoice Item` item
+            INNER JOIN `tabPurchase Invoice` invoice
+                ON invoice.name = item.parent
+            WHERE
+                item.parenttype = 'Purchase Invoice'
+                AND item.parentfield = 'items'
+                AND item.custom_farm_worker_assignment = %s
+                AND item.custom_farm_worker_task_row IS NOT NULL
+                AND {' AND '.join(filters)}
+    """
+    if for_update:
+        query += " FOR UPDATE"
+
+    return set(
+        frappe.db.sql(
+            query,
+            tuple(values),
+            pluck=True,
+        )
+    )
+
+
+def get_task_invoice_worker(assignment):
+    validate_task_settlement_route(assignment)
+
+    worker = frappe.db.get_value(
+        "Farm Worker",
+        assignment.worker,
+        [
+            "worker_name",
+            "farmer",
+            "supplier",
+            "custom_farm",
+            "status",
+            "custom_employee",
+        ],
+        as_dict=True,
+    )
+    if not worker or worker.status != "Active":
+        frappe.throw("The Per Task Farm Worker is missing or inactive.")
+    if worker.custom_employee:
+        frappe.throw(
+            "Per Task workers cannot be linked to an HRMS Employee."
+        )
+    if worker.farmer != assignment.farmer:
+        frappe.throw("Worker and Assignment Farmer do not match.")
+
+    if not worker.supplier:
+        frappe.throw(
+            f"Link a Supplier to Farm Worker {assignment.worker} before "
+            "generating task invoices."
+        )
+
+    supplier = frappe.db.get_value(
+        "Supplier",
+        worker.supplier,
+        ["supplier_group", "disabled"],
+        as_dict=True,
+    )
+    if not supplier or supplier.disabled:
+        frappe.throw("The worker's Supplier is missing or disabled.")
+    if supplier.supplier_group != "Farm Worker":
+        frappe.throw(
+            "The worker's Supplier must belong to the Farm Worker Supplier Group."
+        )
+
+    return worker
+
+
+def assert_task_invoice_access(assignment):
+    user = frappe.session.user
+    roles = set(frappe.get_roles(user))
+    is_manager = user == "Administrator" or bool(
+        {"System Manager", "AgriTrace Manager"} & roles
+    )
+
+    if is_manager:
+        return
+    if "Farmer" not in roles:
+        frappe.throw("You are not authorized to invoice worker tasks.")
+
+    farmer = frappe.db.get_value(
+        "Farmer",
+        {"user_account": user},
+        "name",
+    )
+    if not farmer or assignment.farmer != farmer:
+        frappe.throw("You are not authorized to invoice this Assignment.")
+
+
+def get_task_invoice_context(assignment_name):
+    if not frappe.db.exists("Farm Worker Assignment", assignment_name):
+        frappe.throw("Farm Worker Assignment does not exist.")
+
+    assignment = frappe.get_doc("Farm Worker Assignment", assignment_name)
+    assert_task_invoice_access(assignment)
+
+    if assignment.status == "Cancelled":
+        frappe.throw("Cannot invoice tasks under a cancelled Assignment.")
+
+    worker = get_task_invoice_worker(assignment)
+    company = frappe.defaults.get_global_default("company")
+    if not company:
+        frappe.throw("Default Company is not configured.")
+
+    item = frappe.db.get_value(
+        "Item",
+        TASK_LABOUR_ITEM,
+        ["is_stock_item", "is_purchase_item", "disabled"],
+        as_dict=True,
+    )
+    if not item or item.is_stock_item or not item.is_purchase_item or item.disabled:
+        frappe.throw(
+            f"Configure {TASK_LABOUR_ITEM} as an active, non-stock Purchase Item."
+        )
+
+    item_default = frappe.db.get_value(
+        "Item Default",
+        {"parent": TASK_LABOUR_ITEM, "company": company},
+        ["expense_account", "buying_cost_center"],
+        as_dict=True,
+    )
+    if not item_default or not item_default.expense_account:
+        frappe.throw(
+            f"Configure an Expense Account for {TASK_LABOUR_ITEM} in "
+            "Item Defaults for the default Company."
+        )
+    if not frappe.db.exists("Account", item_default.expense_account):
+        frappe.throw("The task labour Expense Account does not exist.")
+
+    cost_center = item_default.buying_cost_center or frappe.db.get_value(
+        "Company", company, "cost_center"
+    )
+    if not cost_center:
+        frappe.throw("Configure a Cost Center for the task labour item or Company.")
+
+    return assignment, worker, company, item_default, cost_center
+
+
+@frappe.whitelist()
+def get_task_invoice_details(assignment_name):
+    """Return completed, unpaid task rows available for a draft invoice."""
+
+    assignment, worker, company, item_default, cost_center = (
+        get_task_invoice_context(assignment_name)
+    )
+    paid_by_task = {
+        row.task_row_name: flt(row.amount_paid)
+        for row in get_assignment_payment_totals(assignment.name)
+    }
+    invoiced_tasks = get_invoiced_task_row_names(assignment.name)
+    tasks = []
+
+    for task in assignment.get("custom_farm_worker_task") or []:
+        if task.completion_status != "Complete":
+            continue
+        if task.name in invoiced_tasks:
+            continue
+        if not task.work_date:
+            frappe.throw(f"Completed task {task.name} has no Work Date.")
+
+        wages = flt(task.wages)
+        amount_due = max(wages - paid_by_task.get(task.name, 0), 0)
+        if amount_due <= 0:
+            continue
+
+        tasks.append({
+            "task_row_name": task.name,
+            "activity_type": task.activity_type,
+            "work_date": str(task.work_date),
+            "quantity_worked": flt(task.quantity_worked),
+            "rate_per_task": flt(task.rate_per_task),
+            "wages": wages,
+            "already_paid": paid_by_task.get(task.name, 0),
+            "amount_due": amount_due,
+        })
+
+    return {
+        "worker": assignment.worker,
+        "worker_name": worker.worker_name,
+        "supplier": worker.supplier,
+        "farmer": assignment.farmer,
+        "farm": assignment.farm,
+        "company": company,
+        "tasks": tasks,
+        "total": sum(task["amount_due"] for task in tasks),
+    }
+
+
+@frappe.whitelist()
+def generate_task_purchase_invoice(assignment_name, task_row_names):
+    """Create one draft Purchase Invoice for selected completed task rows."""
+
+    if isinstance(task_row_names, str):
+        task_row_names = frappe.parse_json(task_row_names)
+    if not isinstance(task_row_names, list) or not task_row_names:
+        frappe.throw("Select at least one completed task to invoice.")
+
+    frappe.db.sql(
+        """
+        SELECT name
+        FROM `tabFarm Worker Assignment`
+        WHERE name = %s
+        FOR UPDATE
+        """,
+        assignment_name,
+    )
+    details = get_task_invoice_details(assignment_name)
+    assignment, worker, company, item_default, cost_center = (
+        get_task_invoice_context(assignment_name)
+    )
+
+    selected_names = set(task_row_names)
+    if len(selected_names) != len(task_row_names):
+        frappe.throw("A task can only be selected once.")
+
+    task_map = {
+        task.name: task
+        for task in assignment.get("custom_farm_worker_task") or []
+    }
+    available = {task["task_row_name"]: task for task in details["tasks"]}
+    if selected_names - set(available):
+        frappe.throw(
+            "One or more selected tasks are incomplete, already paid, or "
+            "already reserved by another Purchase Invoice."
+        )
+
+    invoice = frappe.new_doc("Purchase Invoice")
+    invoice.naming_series = "ACC-PINV-.YYYY.-"
+    invoice.company = company
+    invoice.supplier = worker.supplier
+    invoice.posting_date = nowdate()
+    invoice.due_date = nowdate()
+    invoice.custom_farmer = assignment.farmer
+    invoice.custom_farm = assignment.farm
+    invoice.custom_farm_worker = assignment.worker
+    invoice.custom_farm_worker_assignment = assignment.name
+    invoice.remarks = f"Approved task labour for Assignment {assignment.name}"
+
+    for task_name in task_row_names:
+        task = task_map[task_name]
+        details_row = available[task_name]
+        description = (
+            f"Farm task labour: {task.activity_type} on {task.work_date}; "
+            f"{flt(task.quantity_worked)} acres at "
+            f"{flt(task.rate_per_task)} per acre."
+        )
+        invoice.append("items", {
+            "item_code": TASK_LABOUR_ITEM,
+            "item_name": "Farm Labour per Task",
+            "description": description,
+            "qty": 1,
+            "rate": details_row["amount_due"],
+            "expense_account": item_default.expense_account,
+            "cost_center": cost_center,
+            "custom_farm_worker_assignment": assignment.name,
+            "custom_farm_worker_task_row": task.name,
+        })
+
+    invoice.run_method("set_missing_values")
+    invoice.run_method("calculate_taxes_and_totals")
+    invoice.insert(ignore_permissions=True)
+
+    return {
+        "name": invoice.name,
+        "supplier": invoice.supplier,
+        "worker": assignment.worker,
+        "assignment": assignment.name,
+        "task_count": len(task_row_names),
+        "amount": invoice.grand_total,
+        "status": invoice.status,
+    }
+
+
+def validate_task_purchase_invoice(doc, method=None):
+    """Validate task references, balances, and duplicates on worker invoices."""
+
+    if not doc.custom_farm_worker_assignment:
+        return
+
+    assignment_name = doc.custom_farm_worker_assignment
+    if not frappe.db.exists("Farm Worker Assignment", assignment_name):
+        frappe.throw("The linked Farm Worker Assignment does not exist.")
+
+    frappe.db.sql(
+        """
+        SELECT name
+        FROM `tabFarm Worker Assignment`
+        WHERE name = %s
+        FOR UPDATE
+        """,
+        assignment_name,
+    )
+
+    assignment = frappe.get_doc("Farm Worker Assignment", assignment_name)
+
+    if assignment.status == "Cancelled":
+        frappe.throw("Cannot invoice tasks under a cancelled Assignment.")
+
+    worker = get_task_invoice_worker(assignment)
+    if doc.custom_farm_worker != assignment.worker:
+        frappe.throw("Purchase Invoice Farm Worker does not match the Assignment.")
+    if doc.supplier != worker.supplier:
+        frappe.throw("Purchase Invoice Supplier does not match the Farm Worker.")
+    if doc.custom_farmer != assignment.farmer:
+        frappe.throw("Purchase Invoice Farmer does not match the Assignment.")
+    if doc.custom_farm != assignment.farm:
+        frappe.throw("Purchase Invoice Farm does not match the Assignment.")
+    if doc.custom_salary_month:
+        frappe.throw("Task invoices must not have a Salary Month.")
+
+    duplicate_task_rows = get_invoiced_task_row_names(
+        assignment.name,
+        exclude_invoice=doc.name,
+        for_update=True,
+    )
+    paid_by_task = {
+        row.task_row_name: flt(row.amount_paid)
+        for row in get_assignment_payment_totals(
+            assignment.name,
+            for_update=True,
+        )
+    }
+    task_map = {
+        task.name: task
+        for task in assignment.get("custom_farm_worker_task") or []
+    }
+    seen_task_rows = set()
+
+    for row in doc.get("items") or []:
+        task_name = row.custom_farm_worker_task_row
+        if not task_name:
+            frappe.throw(
+                "Every line on a task Purchase Invoice must reference a task row."
+            )
+        if row.custom_farm_worker_assignment != assignment.name:
+            frappe.throw("Invoice line Assignment does not match the header.")
+        if task_name in seen_task_rows:
+            frappe.throw("A task row cannot appear twice on one invoice.")
+        seen_task_rows.add(task_name)
+
+        task = task_map.get(task_name)
+        if not task:
+            frappe.throw("An invoice task row does not belong to this Assignment.")
+        if task.completion_status != "Complete":
+            frappe.throw("Only completed task rows can be invoiced.")
+        if task_name in duplicate_task_rows:
+            frappe.throw(
+                f"Task {task_name} is already on another active Purchase Invoice."
+            )
+        if row.item_code != TASK_LABOUR_ITEM:
+            frappe.throw(
+                f"Task invoice lines must use Item {TASK_LABOUR_ITEM}."
+            )
+
+        amount_due = max(
+            flt(task.wages) - paid_by_task.get(task_name, 0),
+            0,
+        )
+        if amount_due <= 0:
+            frappe.throw(f"Task {task_name} has no unpaid balance to invoice.")
+        if flt(row.qty) != 1 or flt(row.rate) != amount_due:
+            frappe.throw(
+                f"Invoice amount for task {task_name} must equal its "
+                f"unpaid balance of {amount_due:,.2f}."
+            )
+
+    if not seen_task_rows:
+        frappe.throw("A task Purchase Invoice must contain at least one task.")
 
 
 def recalculate_assignment_task_payments(assignment_name):
@@ -34,6 +490,16 @@ def recalculate_assignment_task_payments(assignment_name):
         assignment_name
     ):
         frappe.throw("Farm Worker Assignment does not exist.")
+
+    frappe.db.sql(
+        """
+        SELECT name
+        FROM `tabFarm Worker Assignment`
+        WHERE name = %s
+        FOR UPDATE
+        """,
+        assignment_name,
+    )
 
     assignment = frappe.get_doc(
         "Farm Worker Assignment",
@@ -99,6 +565,46 @@ def on_journal_entry_cancel(doc, method=None):
     for assignment_name in assignments:
         recalculate_assignment_task_payments(assignment_name)      
 
+
+def on_task_purchase_invoice_submit(doc, method=None):
+    if doc.custom_farm_worker_assignment:
+        recalculate_assignment_task_payments(
+            doc.custom_farm_worker_assignment
+        )
+
+
+def on_task_purchase_invoice_cancel(doc, method=None):
+    if doc.custom_farm_worker_assignment:
+        recalculate_assignment_task_payments(
+            doc.custom_farm_worker_assignment
+        )
+
+
+def on_task_payment_entry_submit(doc, method=None):
+    recalculate_payment_entry_task_assignments(doc)
+
+
+def on_task_payment_entry_cancel(doc, method=None):
+    recalculate_payment_entry_task_assignments(doc)
+
+
+def recalculate_payment_entry_task_assignments(doc):
+    assignments = set()
+    for reference in doc.get("references") or []:
+        if reference.reference_doctype != "Purchase Invoice":
+            continue
+        assignment = frappe.db.get_value(
+            "Purchase Invoice",
+            reference.reference_name,
+            "custom_farm_worker_assignment",
+        )
+        if assignment:
+            assignments.add(assignment)
+
+    for assignment_name in assignments:
+        recalculate_assignment_task_payments(assignment_name)
+
+
 def validate_worker_payment_journal_entry(doc, method=None):
     """Validate AgriTrace worker-payment allocations."""
 
@@ -139,6 +645,8 @@ def validate_worker_payment_journal_entry(doc, method=None):
     )
 
     # Confirm the accounting transaction belongs to this assignment.
+    validate_task_settlement_route(assignment)
+
     if doc.custom_farmer != assignment.farmer:
         frappe.throw("Journal Entry Farmer does not match the Assignment.")
 
@@ -154,30 +662,19 @@ def validate_worker_payment_journal_entry(doc, method=None):
     }
 
     # Get previous successful payments for this assignment.
-    previous_payments = frappe.db.sql(
-        """
-        SELECT
-            allocation.task_row_name,
-            SUM(allocation.allocated_amount) AS amount_paid
-        FROM `tabFarm Worker Payment Allocation` allocation
-        INNER JOIN `tabJournal Entry` journal
-            ON journal.name = allocation.parent
-        WHERE
-            allocation.parenttype = 'Journal Entry'
-            AND allocation.parentfield =
-                'custom_farm_worker_payment_allocations'
-            AND allocation.farm_worker_assignment = %s
-            AND journal.docstatus = 1
-        GROUP BY allocation.task_row_name
-        """,
-        (assignment_name,),
-        as_dict=True
+    previous_payments = get_assignment_payment_totals(
+        assignment_name,
+        for_update=True,
     )
 
     paid_by_task = {
         row.task_row_name: flt(row.amount_paid)
         for row in previous_payments
     }
+    invoiced_task_rows = get_invoiced_task_row_names(
+        assignment_name,
+        for_update=True,
+    )
 
     new_allocations = {}
 
@@ -192,6 +689,11 @@ def validate_worker_payment_journal_entry(doc, method=None):
             frappe.throw(
                 f"Task {allocation.task_row_name} "
                 "does not belong to this Assignment."
+            )
+        if task.name in invoiced_task_rows:
+            frappe.throw(
+                f"Task {task.name} is reserved by a Purchase Invoice and "
+                "cannot be paid through the legacy Journal Entry workflow."
             )
 
         if task.completion_status != "Complete":
@@ -306,6 +808,7 @@ def create_worker_payment(
         "Farm Worker Assignment",
         assignment_name
     )
+    validate_task_settlement_route(assignment)
 
     if assignment.status == "Cancelled":
         frappe.throw("Cannot pay a cancelled Assignment.")
@@ -354,8 +857,15 @@ def create_worker_payment(
     # Get previously submitted payments.
     previous_payments = {
         row.task_row_name: flt(row.amount_paid)
-        for row in get_assignment_payment_totals(assignment_name)
+        for row in get_assignment_payment_totals(
+            assignment_name,
+            for_update=True,
+        )
     }
+    invoiced_task_rows = get_invoiced_task_row_names(
+        assignment_name,
+        for_update=True,
+    )
 
     payment_totals = {}
     task_map = {}
@@ -369,6 +879,11 @@ def create_worker_payment(
 
         if not task:
             frappe.throw(f"Task {task_name} does not belong to this Assignment.")
+        if task.name in invoiced_task_rows:
+            frappe.throw(
+                f"Task {task.name} is reserved by a Purchase Invoice and "
+                "cannot be paid through the legacy Journal Entry workflow."
+            )
 
         if task.completion_status != "Complete":
             frappe.throw("Only completed tasks can be paid.")
@@ -488,10 +1003,21 @@ def create_worker_payment(
     ):
         frappe.throw("Farm Worker Assignment does not exist.")
 
+    frappe.db.sql(
+        """
+        SELECT name
+        FROM `tabFarm Worker Assignment`
+        WHERE name = %s
+        FOR UPDATE
+        """,
+        assignment_name,
+    )
+
     assignment = frappe.get_doc(
         "Farm Worker Assignment",
         assignment_name
     )
+    validate_task_settlement_route(assignment)
 
     # A Farmer can only pay workers under their own account.
     if not is_manager:
@@ -603,13 +1129,18 @@ def create_worker_payment(
 
     # Get amounts already paid through submitted Journal Entries.
     previous_payments = get_assignment_payment_totals(
-        assignment_name
+        assignment_name,
+        for_update=True,
     )
 
     paid_by_task = {
         row.task_row_name: flt(row.amount_paid)
         for row in previous_payments
     }
+    invoiced_task_rows = get_invoiced_task_row_names(
+        assignment_name,
+        for_update=True,
+    )
 
     # Validate and prepare allocations.
     new_allocations = {}
@@ -628,6 +1159,11 @@ def create_worker_payment(
         if not task:
             frappe.throw(
                 "A selected task does not belong to this Assignment."
+            )
+        if task.name in invoiced_task_rows:
+            frappe.throw(
+                f"Task {task.name} is reserved by a Purchase Invoice and "
+                "cannot be paid through the legacy Journal Entry workflow."
             )
 
         if task.completion_status != "Complete":
@@ -759,6 +1295,7 @@ def get_worker_payment_details(assignment_name, payment_method="Cash"):
         "Farm Worker Assignment",
         assignment_name
     )
+    validate_task_settlement_route(assignment)
 
     if not is_manager:
         linked_farmer = frappe.db.get_value(

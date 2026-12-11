@@ -11,12 +11,15 @@
   "farmer",
   "expense_date",
   "column_break_yamf",
-  "crop_cycle",
   "farm",
+  "crop_cycle",
   "expense_category",
   "section_break_cwvs",
   "amount",
   "description",
+  "accounting_reference_section",
+  "custom_accounting_document_type",
+  "custom_accounting_document",
   "payment_details_section",
   "payment_method",
   "supplier",
@@ -32,13 +35,11 @@
    "options": "FEX-.YYYY.-"
   },
   {
-   "fetch_from": "crop_cycle.farmer",
    "fieldname": "farmer",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Farmer",
    "options": "Farmer",
-   "read_only": 1,
    "reqd": 1
   },
   {
@@ -46,13 +47,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "fetch_from": "crop_cycle.farm",
    "fieldname": "farm",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Farm",
    "options": "Farm",
-   "read_only": 1,
    "reqd": 1
   },
   {
@@ -118,7 +117,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-17 16:44:33.623308",
+ "modified": "2026-11-05 15:32:16.786577",
  "modified_by": "Administrator",
  "module": "Agritrace Tz",
  "name": "Farm Expense",

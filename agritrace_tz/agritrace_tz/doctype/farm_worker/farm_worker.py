@@ -7,12 +7,18 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt, getdate
 
+from agritrace_tz.agritrace_tz.worker_payroll import (
+    validate_farm_worker_employee_link,
+    validate_fixed_worker_invoice_route,
+)
+
 
 class FarmWorker(Document):
 
     def validate(self):
         self.set_default_status()
         self.validate_farmer()
+        validate_farm_worker_employee_link(self)
 
     def set_default_status(self):
         if not self.status:
@@ -60,6 +66,8 @@ def generate_monthly_salary_invoice(worker_name, salary_month):
             "Monthly salary invoices can only be generated "
             "for Monthly payment workers."
         )
+
+    validate_fixed_worker_invoice_route(worker)
 
     if worker.status != "Active":
         frappe.throw(

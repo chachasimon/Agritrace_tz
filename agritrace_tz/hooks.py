@@ -5,6 +5,23 @@ app_description = "agritrace it is the system for farmers management"
 app_email = "ngainachacha@gmail.com"
 app_license = "mit"
 
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [["name", "in", [
+            "Farm Worker-custom_employee",
+            "Farm Worker-supplier",
+            "Purchase Invoice-custom_farm_worker_assignment",
+            "Purchase Invoice Item-custom_farm_worker_assignment",
+            "Purchase Invoice Item-custom_farm_worker_task_row",
+        ]]],
+    },
+    {
+        "dt": "Salary Component",
+        "filters": [["name", "=", "Farm Wage Adjustment"]],
+    },
+]
+
 
 permission_query_conditions = {
     "Farmer": "agritrace_tz.agritrace_tz.permission.get_farmer_query",
@@ -106,6 +123,13 @@ doc_events = {
     "Farm Worker": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
+    "Salary Structure Assignment": {
+        "validate": "agritrace_tz.agritrace_tz.worker_payroll.validate_employee_payroll_route"
+    },
+    "Salary Slip": {
+        "before_validate": "agritrace_tz.agritrace_tz.worker_payroll.set_fixed_worker_salary_slip_period",
+        "validate": "agritrace_tz.agritrace_tz.worker_payroll.validate_employee_payroll_route"
+    },
         "Farm Budget": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
@@ -185,10 +209,14 @@ doc_events = {
     "Purchase Invoice": {
     "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
     "validate": "agritrace_tz.agritrace_tz.purchase_invoice.validate_purchase_invoice",
-    "before_submit": "agritrace_tz.agritrace_tz.purchase_invoice.validate_monthly_worker_salary_invoice"
+    "before_submit": "agritrace_tz.agritrace_tz.purchase_invoice.validate_monthly_worker_salary_invoice",
+    "on_submit": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_purchase_invoice_submit",
+    "on_cancel": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_purchase_invoice_cancel",
     },
     "Payment Entry": {
-    "validate": "agritrace_tz.agritrace_tz.payment_entry.validate_farmer_salary_payment"
+    "validate": "agritrace_tz.agritrace_tz.payment_entry.validate_farmer_salary_payment",
+    "on_submit": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_payment_entry_submit",
+    "on_cancel": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_payment_entry_cancel",
     },
     "Sales Order": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",

@@ -1,0 +1,22 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "Agritrace Tz",
+ "name": "Farm Worker Payment Register",
+ "ref_doctype": "Farm Worker",
+ "report_name": "Farm Worker Payment Register",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "AgriTrace Manager"
+  },
+  {
+   "role": "Farmer"
+  }
+ ]
+}

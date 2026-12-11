@@ -412,6 +412,9 @@ class AgriculturalActivity(Document):
                     * flt(worker.default_wage)
                 )
 
+            elif worker.payment_type in ("Weekly", "Monthly"):
+                row.wages = 0
+
             if flt(row.wages) < 0:
                 frappe.throw(
                     f"Wages cannot be negative for worker "

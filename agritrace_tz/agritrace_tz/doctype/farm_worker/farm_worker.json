@@ -75,7 +75,8 @@
    "fieldname": "payment_type",
    "fieldtype": "Select",
    "label": "Payment Type",
-   "options": "Per Task\nDaily\nMonthly"
+   "options": "Per Task\nDaily\nWeekly\nMonthly",
+   "description": "Weekly means a fixed weekly wage, not task-based pay."
   }
  ],
  "grid_page_length": 50,

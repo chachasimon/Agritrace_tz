@@ -470,6 +470,8 @@ def get_payment_entry_query(user=None):
                 AND ref.reference_doctype = 'Purchase Invoice'
             LEFT JOIN `tabFarm Worker` worker
                 ON worker.name = pi.custom_farm_worker
+            LEFT JOIN `tabFarm Worker Assignment` assignment
+                ON assignment.name = pi.custom_farm_worker_assignment
             LEFT JOIN `tabFarm` farm
                 ON farm.name = pi.custom_farm
             WHERE ref.parent = `tabPayment Entry`.name
@@ -481,15 +483,36 @@ def get_payment_entry_query(user=None):
                     OR pi.docstatus != 1
                     OR COALESCE(pi.custom_farmer, '') != {escaped_farmer}
                     OR pi.custom_farm_worker IS NULL
-                    OR pi.custom_salary_month IS NULL
                     OR COALESCE(pi.supplier, '') !=
                        COALESCE(`tabPayment Entry`.party, '')
                     OR worker.name IS NULL
                     OR COALESCE(worker.farmer, '') != {escaped_farmer}
                     OR COALESCE(worker.supplier, '') !=
                        COALESCE(pi.supplier, '')
-                    OR COALESCE(worker.custom_farm, '') !=
-                       COALESCE(pi.custom_farm, '')
+                    OR (
+                        COALESCE(pi.custom_farm_worker_assignment, '') = ''
+                        AND (
+                            COALESCE(pi.custom_salary_month, '') = ''
+                            OR COALESCE(worker.payment_type, '') != 'Monthly'
+                            OR COALESCE(worker.custom_employee, '') != ''
+                            OR COALESCE(worker.custom_farm, '') !=
+                               COALESCE(pi.custom_farm, '')
+                        )
+                    )
+                    OR (
+                        COALESCE(pi.custom_farm_worker_assignment, '') != ''
+                        AND (
+                            assignment.name IS NULL
+                            OR assignment.status = 'Cancelled'
+                            OR COALESCE(assignment.worker, '') != worker.name
+                            OR COALESCE(assignment.farmer, '') !=
+                               COALESCE(pi.custom_farmer, '')
+                            OR COALESCE(assignment.farm, '') !=
+                               COALESCE(pi.custom_farm, '')
+                            OR COALESCE(worker.payment_type, '') != 'Per Task'
+                            OR COALESCE(worker.custom_employee, '') != ''
+                        )
+                    )
                     OR farm.name IS NULL
                     OR COALESCE(farm.farmer, '') != {escaped_farmer}
                 )

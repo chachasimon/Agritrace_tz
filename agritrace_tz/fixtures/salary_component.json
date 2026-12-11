@@ -1,0 +1,23 @@
+[
+ {
+  "accounts": [
+   {
+    "account": "Farm Labour Expense - AL",
+    "company": "aakvatech limited",
+    "doctype": "Salary Component Account"
+   }
+  ],
+  "depends_on_payment_days": 0,
+  "description": "Manager-approved adjustment for unpaid absence or incomplete fixed-wage periods. Not an automatic attendance proration.",
+  "doctype": "Salary Component",
+  "do_not_include_in_total": 0,
+  "is_income_tax_component": 0,
+  "is_tax_applicable": 0,
+  "name": "Farm Wage Adjustment",
+  "salary_component": "Farm Wage Adjustment",
+  "salary_component_abbr": "FWA",
+  "statistical_component": 0,
+  "type": "Deduction",
+  "variable_based_on_taxable_salary": 0
+ }
+]

@@ -1,11 +1,23 @@
 import frappe
 
+from agritrace_tz.agritrace_tz.worker_payroll import (
+    validate_fixed_worker_invoice_route,
+)
+from agritrace_tz.agritrace_tz.farm_worker_payment import (
+    validate_task_purchase_invoice,
+)
+
+
 def validate_monthly_worker_salary_invoice(doc, method=None):
     """
     Prevent duplicate monthly salary invoices for the same Farm Worker.
 
     Applies to Draft, Submitted and Cancelled Purchase Invoices.
     """
+
+    if doc.custom_farm_worker_assignment:
+        validate_task_purchase_invoice(doc)
+        return
 
     # Standard Purchase Invoices are not affected.
     if not doc.custom_farm_worker and not doc.custom_salary_month:
@@ -26,7 +38,7 @@ def validate_monthly_worker_salary_invoice(doc, method=None):
     worker = frappe.db.get_value(
         "Farm Worker",
         doc.custom_farm_worker,
-        ["worker_name", "payment_type", "supplier"],
+        ["worker_name", "payment_type", "supplier", "custom_employee"],
         as_dict=True
     )
 
@@ -38,6 +50,8 @@ def validate_monthly_worker_salary_invoice(doc, method=None):
             "Monthly salary invoices can only be created "
             "for Monthly payment workers."
         )
+
+    validate_fixed_worker_invoice_route(worker)
 
     if worker.supplier != doc.supplier:
         frappe.throw(
