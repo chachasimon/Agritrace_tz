@@ -297,7 +297,9 @@ scheduler_events = {
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
-    "Budget": "public/js/budget.js"
+    "Budget": "public/js/budget.js",
+    "Salary Structure Assignment": "public/js/salary_structure_assignment.js",
+    "Payroll Entry": "public/js/payroll_entry_holiday_assignment.js"
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}

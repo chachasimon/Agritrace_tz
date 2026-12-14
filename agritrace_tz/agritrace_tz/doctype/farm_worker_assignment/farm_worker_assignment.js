@@ -7,12 +7,26 @@ frappe.ui.form.on("Farm Worker Assignment", {
             return;
         }
 
+        const worker_name = frm.doc.worker;
+        if (!worker_name) {
+            return;
+        }
+
         frappe.db.get_value(
             "Farm Worker",
-            frm.doc.worker,
+            worker_name,
             "payment_type"
         ).then(({ message }) => {
-            if (message && message.payment_type === "Per Task") {
+            if (
+                !message ||
+                frm.is_new() ||
+                frm.doc.status === "Cancelled" ||
+                frm.doc.worker !== worker_name
+            ) {
+                return;
+            }
+
+            if (message.payment_type === "Per Task") {
                 frm.add_custom_button(
                     __("Generate Draft Purchase Invoice"),
                     () => generate_task_invoice(frm),
