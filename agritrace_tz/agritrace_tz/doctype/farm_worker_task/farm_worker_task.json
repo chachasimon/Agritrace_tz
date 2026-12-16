@@ -13,6 +13,10 @@
   "rate_per_task",
   "wages",
   "completion_status",
+  "farmer_approved",
+  "farmer_approved_by",
+  "farmer_approved_on",
+  "attendance",
   "amount_paid",
   "payment_status"
  ],
@@ -53,6 +57,38 @@
    "fieldtype": "Select",
    "label": "Completion Status",
    "options": "In Progress\nComplete"
+  },
+  {
+   "default": "0",
+   "fieldname": "farmer_approved",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Farmer Approved",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "farmer_approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "farmer_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "attendance",
+   "fieldtype": "Link",
+   "label": "HRMS Attendance",
+   "no_copy": 1,
+   "options": "Attendance",
+   "read_only": 1
   },
   {
    "fieldname": "amount_paid",

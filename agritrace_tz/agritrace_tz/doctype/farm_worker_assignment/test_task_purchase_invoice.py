@@ -18,6 +18,7 @@ class TestTaskPurchaseInvoice(UnitTestCase):
         self.task = frappe._dict(
             name="TASK-ROW-1",
             completion_status="Complete",
+            work_date="2026-12-15",
             wages=25000,
         )
         self.assignment = frappe._dict(
@@ -71,6 +72,14 @@ class TestTaskPurchaseInvoice(UnitTestCase):
             for mock in self.validate_with_mocks():
                 stack.enter_context(mock)
             validate_task_purchase_invoice(self.invoice)
+
+    def test_post_retirement_task_cannot_be_invoiced(self):
+        self.task.work_date = "2026-12-16"
+        with ExitStack() as stack:
+            for mock in self.validate_with_mocks():
+                stack.enter_context(mock)
+            with self.assertRaises(frappe.ValidationError):
+                validate_task_purchase_invoice(self.invoice)
 
 
     def test_duplicate_active_invoice_for_task_is_rejected(self):

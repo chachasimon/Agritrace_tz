@@ -76,7 +76,7 @@
    "fieldtype": "Select",
    "label": "Payment Type",
    "options": "Per Task\nDaily\nWeekly\nMonthly",
-   "description": "Weekly means a fixed weekly wage, not task-based pay."
+   "description": "Per Task is retired for new work; existing records remain available for settlement. Weekly means a fixed weekly wage."
   }
  ],
  "grid_page_length": 50,

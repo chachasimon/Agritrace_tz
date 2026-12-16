@@ -7,7 +7,7 @@ frappe.ui.form.on("Farm Worker", {
             return;
         }
 
-        if (["Weekly", "Monthly"].includes(frm.doc.payment_type)) {
+        if (["Daily", "Weekly", "Monthly"].includes(frm.doc.payment_type)) {
             frm.add_custom_button(
                 __("Set Up Fixed Pay"),
                 () => setup_fixed_pay(frm),

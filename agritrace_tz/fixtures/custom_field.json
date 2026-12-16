@@ -111,5 +111,15 @@
   "name": "Purchase Invoice Item-custom_farm_worker_task_row",
   "no_copy": 1,
   "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Farm Worker Assignment",
+  "fieldname": "custom_farm_worker_task",
+  "fieldtype": "Table",
+  "insert_after": "end_date",
+  "label": "Farm Worker Tasks",
+  "name": "Farm Worker Assignment-custom_farm_worker_task",
+  "options": "Farm Worker Task"
  }
 ]

@@ -7,6 +7,10 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from agritrace_tz.agritrace_tz.worker_payroll import (
+    PER_TASK_RETIREMENT_DATE,
+)
+
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
@@ -308,17 +312,66 @@ def get_data(filters, farmer_scope=None):
 
 
 def get_task_rows(filters, farmer_scope):
-    if filters.get("payment_type") and filters.payment_type != "Per Task":
+    if filters.get("payment_type") and filters.payment_type not in {
+        "Per Task",
+        "Daily",
+    }:
         return []
 
+    has_legacy_task_settlement = """
+        (
+            EXISTS (
+                SELECT 1
+                FROM `tabPurchase Invoice Item` item
+                INNER JOIN `tabPurchase Invoice` invoice
+                    ON invoice.name = item.parent
+                WHERE
+                    item.custom_farm_worker_assignment = assignment.name
+                    AND item.custom_farm_worker_task_row = task.name
+                    AND invoice.docstatus IN (0, 1)
+            )
+            OR EXISTS (
+                SELECT 1
+                FROM `tabFarm Worker Payment Allocation` allocation
+                INNER JOIN `tabJournal Entry` journal
+                    ON journal.name = allocation.parent
+                WHERE
+                    allocation.farm_worker_assignment = assignment.name
+                    AND allocation.task_row_name = task.name
+                    AND allocation.parenttype = 'Journal Entry'
+                    AND allocation.parentfield = 'custom_farm_worker_payment_allocations'
+                    AND journal.docstatus = 1
+            )
+        )
+    """
     conditions = [
         "assignment.docstatus < 2",
         "task.parenttype = 'Farm Worker Assignment'",
         "task.parentfield = 'custom_farm_worker_task'",
         "task.completion_status = 'Complete'",
-        "worker.payment_type = 'Per Task'",
     ]
     values = []
+
+    if filters.get("payment_type") == "Per Task":
+        conditions.append("worker.payment_type = 'Per Task'")
+        conditions.append("task.work_date < %s")
+        values.append(PER_TASK_RETIREMENT_DATE)
+    elif filters.get("payment_type") == "Daily":
+        conditions.extend(
+            [
+                "worker.payment_type = 'Daily'",
+                has_legacy_task_settlement,
+                "task.work_date < %s",
+            ]
+        )
+        values.append(PER_TASK_RETIREMENT_DATE)
+    else:
+        conditions.append(
+            f"((worker.payment_type = 'Per Task' AND task.work_date < %s) OR "
+            f"(worker.payment_type = 'Daily' AND task.work_date < %s "
+            f"AND {has_legacy_task_settlement}))"
+        )
+        values.extend([PER_TASK_RETIREMENT_DATE, PER_TASK_RETIREMENT_DATE])
 
     add_filter(conditions, values, "assignment.farmer", farmer_scope)
     add_filter(conditions, values, "assignment.farmer", filters.get("farmer"))
@@ -475,7 +528,7 @@ def add_task_payment_details(task_rows):
         rows.append({
             "worker": task.worker,
             "worker_name": task.worker_name,
-            "payment_type": task.payment_type,
+            "payment_type": _("Per Task (Legacy)"),
             "farmer": task.farmer,
             "farm": task.farm,
             "work_date": task.work_date,
@@ -483,7 +536,7 @@ def add_task_payment_details(task_rows):
             "period_end": task.work_date,
             "activity": task.activity,
             "quantity": task.quantity,
-            "record_type": _("Completed Task"),
+            "record_type": _("Legacy Per Task Settlement"),
             "source_doctype": "Farm Worker Assignment",
             "source_record": task.assignment,
             "purchase_invoice": ", ".join(sorted(set(invoice_names_for_task))),
@@ -513,7 +566,7 @@ def get_salary_slip_rows(filters, farmer_scope):
     conditions = [
         "salary_slip.docstatus = 1",
         "salary_slip.status IN ('Submitted', 'Withheld')",
-        "worker.payment_type IN ('Weekly', 'Monthly')",
+        "worker.payment_type IN ('Daily', 'Weekly', 'Monthly')",
     ]
     values = []
     add_filter(conditions, values, "worker.farmer", farmer_scope)

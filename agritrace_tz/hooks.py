@@ -14,6 +14,7 @@ fixtures = [
             "Purchase Invoice-custom_farm_worker_assignment",
             "Purchase Invoice Item-custom_farm_worker_assignment",
             "Purchase Invoice Item-custom_farm_worker_task_row",
+            "Farm Worker Assignment-custom_farm_worker_task",
         ]]],
     },
     {
@@ -121,7 +122,8 @@ doc_events = {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
     "Farm Worker": {
-        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
+        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
+        "validate": "agritrace_tz.agritrace_tz.worker_payroll.validate_farm_worker_employee_link"
     },
     "Salary Structure Assignment": {
         "validate": "agritrace_tz.agritrace_tz.worker_payroll.validate_employee_payroll_route"

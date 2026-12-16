@@ -10,10 +10,22 @@ from agritrace_tz.agritrace_tz.report.farm_worker_payment_register.farm_worker_p
     add_task_payment_details,
     get_columns,
     get_farmer_scope,
+    get_task_rows,
 )
 
 
 class TestFarmWorkerPaymentRegister(UnitTestCase):
+    def test_daily_filter_includes_only_legacy_task_settlements(self):
+        with patch.object(frappe.db, "sql", return_value=[]) as sql:
+            get_task_rows(frappe._dict(payment_type="Daily"), None)
+
+        query = sql.call_args.args[0]
+        self.assertIn("worker.payment_type = 'Daily'", query)
+        self.assertIn("tabFarm Worker Payment Allocation", query)
+        self.assertIn("tabPurchase Invoice Item", query)
+        self.assertIn("task.work_date < %s", query)
+        self.assertEqual(str(sql.call_args.args[1][0]), "2026-12-16")
+
     def test_currency_columns_use_the_report_currency(self):
         currency_columns = [
             column
@@ -69,6 +81,8 @@ class TestFarmWorkerPaymentRegister(UnitTestCase):
             rows = add_task_payment_details([task])
 
         self.assertEqual(rows[0]["amount_owed"], 36000)
+        self.assertEqual(rows[0]["payment_type"], "Per Task (Legacy)")
+        self.assertEqual(rows[0]["record_type"], "Legacy Per Task Settlement")
         self.assertEqual(rows[0]["amount_paid"], 12000)
         self.assertEqual(rows[0]["outstanding"], 24000)
         self.assertEqual(rows[0]["invoice_status"], "Draft")

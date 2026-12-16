@@ -37,7 +37,7 @@ async function set_assignment_payroll_action(frm) {
             !structure ||
             structure.docstatus !== 1 ||
             structure.is_active !== "Yes" ||
-            !["Weekly", "Monthly"].includes(structure.payroll_frequency)
+            !["Daily", "Weekly", "Monthly"].includes(structure.payroll_frequency)
         ) {
             add_standard_payroll_action(frm);
             return;
@@ -305,6 +305,14 @@ async function create_payroll_entry_from_assignment(frm, structure, period) {
 function get_assignment_payroll_period(frequency, assignment_from_date, today) {
     const effective_date = new Date(`${assignment_from_date}T00:00:00Z`);
     const current_date = new Date(`${today}T00:00:00Z`);
+
+    if (frequency === "Daily") {
+        const work_date = current_date < effective_date
+            ? effective_date
+            : current_date;
+        const date = work_date.toISOString().slice(0, 10);
+        return { start_date: date, end_date: date };
+    }
 
     if (frequency === "Monthly") {
         let year = current_date.getUTCFullYear();

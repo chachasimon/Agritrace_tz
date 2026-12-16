@@ -4,6 +4,7 @@ import frappe
 from frappe.utils import flt, getdate, nowdate
 
 from agritrace_tz.agritrace_tz.worker_payroll import (
+    is_legacy_per_task_work_date,
     validate_task_settlement_route,
 )
 
@@ -271,6 +272,8 @@ def get_task_invoice_details(assignment_name):
             continue
         if not task.work_date:
             frappe.throw(f"Completed task {task.name} has no Work Date.")
+        if not is_legacy_per_task_work_date(task.work_date):
+            continue
 
         wages = flt(task.wages)
         amount_due = max(wages - paid_by_task.get(task.name, 0), 0)
@@ -457,6 +460,8 @@ def validate_task_purchase_invoice(doc, method=None):
             frappe.throw("An invoice task row does not belong to this Assignment.")
         if task.completion_status != "Complete":
             frappe.throw("Only completed task rows can be invoiced.")
+        if not is_legacy_per_task_work_date(task.work_date):
+            frappe.throw("Only pre-retirement Per Task work can be invoiced.")
         if task_name in duplicate_task_rows:
             frappe.throw(
                 f"Task {task_name} is already on another active Purchase Invoice."
@@ -700,6 +705,8 @@ def validate_worker_payment_journal_entry(doc, method=None):
             frappe.throw(
                 "Only completed tasks can receive payments."
             )
+        if not is_legacy_per_task_work_date(task.work_date):
+            frappe.throw("Only pre-retirement Per Task work can be paid.")
 
         if not task.work_date:
             frappe.throw("Completed tasks must have a Work Date.")
@@ -887,6 +894,8 @@ def create_worker_payment(
 
         if task.completion_status != "Complete":
             frappe.throw("Only completed tasks can be paid.")
+        if not is_legacy_per_task_work_date(task.work_date):
+            frappe.throw("Only pre-retirement Per Task work can be paid.")
 
         if amount <= 0:
             frappe.throw("Payment amount must be greater than zero.")
@@ -1170,6 +1179,8 @@ def create_worker_payment(
             frappe.throw(
                 "Only completed tasks can receive payments."
             )
+        if not is_legacy_per_task_work_date(task.work_date):
+            frappe.throw("Only pre-retirement Per Task work can be paid.")
 
         if amount <= 0:
             frappe.throw(
@@ -1331,6 +1342,8 @@ def get_worker_payment_details(assignment_name, payment_method="Cash"):
     for task in assignment.get("custom_farm_worker_task", []):
 
         if task.completion_status != "Complete":
+            continue
+        if not is_legacy_per_task_work_date(task.work_date):
             continue
 
         wages = flt(task.wages)

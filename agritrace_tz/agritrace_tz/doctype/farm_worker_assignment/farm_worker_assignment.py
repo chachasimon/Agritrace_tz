@@ -1,6 +1,12 @@
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate
+
+from agritrace_tz.agritrace_tz.worker_payroll import (
+    PER_TASK_RETIREMENT_DATE,
+    is_legacy_per_task_work_date,
+)
 
 
 class FarmWorkerAssignment(Document):
@@ -150,10 +156,137 @@ class FarmWorkerAssignment(Document):
 
     def validate_tasks(self):
         tasks = self.get("custom_farm_worker_task") or []
+        previous = self.get_doc_before_save()
+        worker_payment_type = frappe.db.get_value(
+            "Farm Worker", self.worker, "payment_type"
+        )
+        previous_tasks = {
+            task.name: task
+            for task in (previous.get("custom_farm_worker_task") or [])
+        } if previous else {}
+        current_task_names = {task.name for task in tasks}
+
+        if worker_payment_type == "Per Task":
+            if not previous:
+                frappe.throw(
+                    "Per Task is retired for new Assignments. Use a Daily, Weekly, or Monthly worker."
+                )
+
+            new_tasks = [
+                task for task in tasks
+                if not task.name or task.name not in previous_tasks
+            ]
+            if new_tasks:
+                frappe.throw(
+                    "New Per Task work is retired. Existing task rows can still be settled."
+                )
+
+            protected_task_fields = (
+                "activity_type",
+                "work_date",
+                "quantity_worked",
+                "rate_per_task",
+                "wages",
+                "completion_status",
+            )
+            for task in tasks:
+                old_task = previous_tasks.get(task.name)
+                if (
+                    old_task
+                    and not is_legacy_per_task_work_date(old_task.work_date)
+                    and any(
+                        task.get(field) != old_task.get(field)
+                        for field in protected_task_fields
+                    )
+                ):
+                    frappe.throw(
+                        "Per Task work dated {0} is not eligible for new work or settlement. Only work before {1} is retained as legacy."
+                        .format(
+                            old_task.work_date or _("undated"),
+                            PER_TASK_RETIREMENT_DATE,
+                        )
+                    )
+
+        has_approved_previous_task = any(
+            task.farmer_approved for task in previous_tasks.values()
+        )
+
+        if previous and has_approved_previous_task:
+            protected_assignment_fields = (
+                "worker",
+                "farmer",
+                "farm",
+                "start_date",
+                "end_date",
+            )
+            if any(
+                self.get(field) != previous.get(field)
+                for field in protected_assignment_fields
+            ):
+                frappe.throw(
+                    "Assignment ownership, worker, and dates cannot change after daily work is approved."
+                )
+
+        if any(
+            task.farmer_approved and task.name not in current_task_names
+            for task in previous_tasks.values()
+        ):
+            frappe.throw("Farmer-approved daily work cannot be deleted.")
 
         for task in tasks:
             # Run the existing Farm Worker Task validation.
             task.run_method("validate")
+            previous_task = previous_tasks.get(task.name)
+
+            if task.farmer_approved:
+                if not (
+                    task.farmer_approved_by
+                    and task.farmer_approved_on
+                    and task.attendance
+                ):
+                    frappe.throw(
+                        "Farmer approval must include the approver, approval date, "
+                        "and linked Attendance."
+                    )
+
+                if not previous_task or not previous_task.farmer_approved:
+                    if (
+                        frappe.flags.approving_daily_work_assignment != self.name
+                        or not previous_task
+                    ):
+                        frappe.throw(
+                            "Daily work can only be approved using the Farmer approval action."
+                        )
+                else:
+                    protected_fields = (
+                        "activity_type",
+                        "work_date",
+                        "quantity_worked",
+                        "rate_per_task",
+                        "wages",
+                        "completion_status",
+                        "amount_paid",
+                        "payment_status",
+                        "farmer_approved_by",
+                        "farmer_approved_on",
+                        "attendance",
+                    )
+                    if any(
+                        task.get(field) != previous_task.get(field)
+                        for field in protected_fields
+                    ):
+                        frappe.throw(
+                            "Approved daily work and its approval details cannot be changed."
+                        )
+            elif any(
+                task.get(field)
+                for field in ("farmer_approved_by", "farmer_approved_on", "attendance")
+            ):
+                frappe.throw(
+                    "Approval details cannot be set unless the Farmer approval action is used."
+                )
+            elif previous_task and previous_task.farmer_approved:
+                frappe.throw("Farmer-approved daily work cannot be unapproved.")
 
             # Every task must have a work date.
             if not task.work_date:

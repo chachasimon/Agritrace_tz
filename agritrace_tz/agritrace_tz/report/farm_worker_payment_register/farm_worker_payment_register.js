@@ -25,7 +25,7 @@ frappe.query_reports["Farm Worker Payment Register"] = {
             fieldname: "payment_type",
             label: __("Payment Type"),
             fieldtype: "Select",
-            options: "\nPer Task\nWeekly\nMonthly"
+            options: "\nPer Task\nDaily\nWeekly\nMonthly"
         },
         {
             fieldname: "from_date",
