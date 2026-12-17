@@ -1,13 +1,13 @@
 {
  "actions": [],
  "allow_bulk_edit": 1,
- "allow_rename": 1,
+ "allow_rename": 0,
+ "autoname": "Harvest-.###",
  "creation": "2026-10-31 16:02:00.627295",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "harvest_details_section",
-  "harvest_reference",
   "farmer",
   "farm",
   "plot",
@@ -29,13 +29,6 @@
    "fieldname": "harvest_details_section",
    "fieldtype": "Section Break",
    "label": "Harvest Details"
-  },
-  {
-   "fieldname": "harvest_reference",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Harvest Reference",
-   "reqd": 1
   },
   {
    "fieldname": "farmer",
@@ -62,7 +55,8 @@
    "fieldname": "uom",
    "fieldtype": "Link",
    "label": "UOM",
-   "options": "UOM"
+   "options": "UOM",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_wksw",

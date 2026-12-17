@@ -164,17 +164,7 @@ class HarvestRecord(Document):
             )
 
         for row in self.harvest_detail:
-
-            if not row.uom:
-                frappe.throw(
-                    _("Please select a UOM for every Harvest Detail row.")
-                )
-
-            if row.uom != self.uom:
-                frappe.throw(
-                    _("UOM mismatch in Harvest Detail. "
-                      "All rows must use {0}.").format(self.uom)
-                )
+            row.uom = self.uom
 
     # --------------------------------------------------
     # HARVEST DETAILS VALIDATION
@@ -192,11 +182,6 @@ class HarvestRecord(Document):
             if flt(row.quantity) <= 0:
                 frappe.throw(
                     _("Harvest quantity must be greater than zero.")
-                )
-
-            if not row.uom:
-                frappe.throw(
-                    _("Please select a UOM for every Harvest Detail row.")
                 )
 
     # --------------------------------------------------

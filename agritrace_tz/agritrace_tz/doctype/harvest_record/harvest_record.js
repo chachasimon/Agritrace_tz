@@ -1,5 +1,23 @@
+function sync_harvest_detail_uom(frm) {
+    (frm.doc.harvest_detail || []).forEach((row) => {
+        row.uom = frm.doc.uom;
+    });
+    frm.refresh_field("harvest_detail");
+}
+
 frappe.ui.form.on("Harvest Record", {
+    uom(frm) {
+        sync_harvest_detail_uom(frm);
+    },
+
+    harvest_detail_add(frm, cdt, cdn) {
+        frappe.model.set_value(cdt, cdn, "uom", frm.doc.uom);
+        frm.refresh_field("harvest_detail");
+    },
+
     refresh(frm) {
+        sync_harvest_detail_uom(frm);
+
         if (
             frm.doc.docstatus === 0 &&
             !frm.is_new() &&

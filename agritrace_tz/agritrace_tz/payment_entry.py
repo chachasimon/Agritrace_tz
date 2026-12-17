@@ -2,6 +2,151 @@ import frappe
 from frappe import _
 
 
+def validate_farmer_payment_entry(doc, method=None):
+    """Route Farmer Payment Entries to the worker-salary or procurement validator."""
+
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+
+    if (
+        user == "Administrator"
+        or "System Manager" in roles
+        or "AgriTrace Manager" in roles
+    ):
+        return
+
+    if "Farmer" not in roles:
+        return
+
+    references = doc.get("references") or []
+    is_worker_salary_payment = bool(
+        references
+        and all(
+            row.reference_doctype == "Purchase Invoice"
+            and frappe.db.get_value(
+                "Purchase Invoice",
+                row.reference_name,
+                "custom_farm_worker",
+            )
+            for row in references
+        )
+    )
+
+    if is_worker_salary_payment:
+        validate_farmer_salary_payment(doc, method)
+        return
+
+    validate_farmer_supplier_payment(doc)
+
+
+def validate_farmer_supplier_payment(doc):
+    """Validate full or partial supplier payments for normal procurement invoices."""
+
+    user = frappe.session.user
+    farmer = frappe.db.get_value(
+        "Farmer",
+        {"user_account": user},
+        "name",
+    )
+    if not farmer:
+        frappe.throw(
+            _("Your user account is not linked to a Farmer record.")
+        )
+
+    if doc.payment_type != "Pay" or doc.party_type != "Supplier":
+        frappe.throw(
+            _("Farmers can only make supplier payments.")
+        )
+    if not doc.party:
+        frappe.throw(_("Please select a Supplier."))
+    if not doc.get("references"):
+        frappe.throw(_("Please select a submitted Purchase Invoice to pay."))
+
+    ownership_pairs = set()
+
+    for row in doc.references:
+        if row.reference_doctype != "Purchase Invoice":
+            frappe.throw(
+                _("Procurement payments can only reference Purchase Invoices.")
+            )
+
+        invoice = frappe.db.get_value(
+            "Purchase Invoice",
+            row.reference_name,
+            [
+                "docstatus",
+                "supplier",
+                "custom_farmer",
+                "custom_farm",
+                "custom_farm_worker",
+                "custom_salary_month",
+                "custom_farm_worker_assignment",
+                "outstanding_amount",
+            ],
+            as_dict=True,
+        )
+        if not invoice or invoice.docstatus != 1:
+            frappe.throw(
+                _("Only submitted Purchase Invoices can be paid.")
+            )
+        if invoice.custom_farm_worker or invoice.custom_farm_worker_assignment:
+            frappe.throw(
+                _("Use the Farm Worker salary/payment workflow for worker invoices.")
+            )
+        if invoice.custom_salary_month:
+            frappe.throw(
+                _("Use the Farm Worker salary/payment workflow for salary invoices.")
+            )
+        if not invoice.custom_farmer or not invoice.custom_farm:
+            frappe.throw(
+                _("The Purchase Invoice must be linked to a Farmer and Farm.")
+            )
+        if invoice.custom_farmer != farmer:
+            frappe.throw(
+                _("You can only pay invoices belonging to your own Farmer account.")
+            )
+        if doc.party != invoice.supplier:
+            frappe.throw(
+                _("The payment Supplier must match the Purchase Invoice Supplier.")
+            )
+
+        farm_farmer = frappe.db.get_value(
+            "Farm",
+            invoice.custom_farm,
+            "farmer",
+        )
+        if farm_farmer != farmer:
+            frappe.throw(
+                _("The Purchase Invoice Farm does not belong to your Farmer account.")
+            )
+
+        if row.allocated_amount <= 0:
+            frappe.throw(
+                _("A procurement payment allocation must be greater than zero.")
+            )
+        if row.allocated_amount > frappe.utils.flt(invoice.outstanding_amount):
+            frappe.throw(
+                _("Payment allocation exceeds the outstanding amount of Purchase Invoice {0}.")
+                .format(invoice.name)
+            )
+
+        ownership_pairs.add((invoice.custom_farmer, invoice.custom_farm))
+
+    if len(ownership_pairs) != 1:
+        frappe.throw(
+            _("A procurement Payment Entry cannot combine different Farmers or Farms.")
+        )
+
+    verified_farmer, verified_farm = next(iter(ownership_pairs))
+    if doc.custom_farmer and doc.custom_farmer != verified_farmer:
+        frappe.throw(_("The selected Farmer does not match the Purchase Invoice."))
+    if doc.custom_farm and doc.custom_farm != verified_farm:
+        frappe.throw(_("The selected Farm does not match the Purchase Invoice."))
+
+    doc.custom_farmer = verified_farmer
+    doc.custom_farm = verified_farm
+
+
 def validate_farmer_salary_payment(doc, method=None):
     """
     Restrict Farmers to paying only their own submitted

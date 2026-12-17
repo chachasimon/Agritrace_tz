@@ -216,7 +216,7 @@ doc_events = {
     "on_cancel": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_purchase_invoice_cancel",
     },
     "Payment Entry": {
-    "validate": "agritrace_tz.agritrace_tz.payment_entry.validate_farmer_salary_payment",
+    "validate": "agritrace_tz.agritrace_tz.payment_entry.validate_farmer_payment_entry",
     "on_submit": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_payment_entry_submit",
     "on_cancel": "agritrace_tz.agritrace_tz.farm_worker_payment.on_task_payment_entry_cancel",
     },

@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import flt
 
 
 def validate_purchase_order(doc, method=None):
@@ -117,3 +118,32 @@ def validate_purchase_order(doc, method=None):
                 frappe.throw(
                     "The linked Material Request belongs to another Farm."
                 )
+
+            mr_item_name = getattr(row, "material_request_item", None)
+            if mr_item_name:
+                mr_item = frappe.db.get_value(
+                    "Material Request Item",
+                    mr_item_name,
+                    ["qty", "ordered_qty", "item_code"],
+                    as_dict=True,
+                )
+                if not mr_item:
+                    frappe.throw(
+                        f"Material Request Item {mr_item_name} does not exist."
+                    )
+                if mr_item.item_code != row.item_code:
+                    frappe.throw(
+                        "Purchase Order Item does not match the linked "
+                        "Material Request Item."
+                    )
+
+                outstanding = max(
+                    flt(mr_item.qty) - flt(mr_item.ordered_qty),
+                    0,
+                )
+                if flt(row.qty) > outstanding:
+                    frappe.throw(
+                        "Purchase Order quantity for {0} exceeds the outstanding "
+                        "Material Request quantity. Outstanding quantity: {1}."
+                        .format(row.item_code, outstanding)
+                    )

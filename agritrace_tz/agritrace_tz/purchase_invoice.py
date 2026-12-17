@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import flt
 
 from agritrace_tz.agritrace_tz.worker_payroll import (
     validate_fixed_worker_invoice_route,
@@ -166,6 +167,87 @@ def validate_purchase_invoice(doc, method=None):
                     f"The linked {doctype} {reference_name} "
                     "belongs to a different Farm."
                 )    
+
+        po_detail = getattr(row, "po_detail", None)
+        if po_detail:
+            po_item = frappe.db.get_value(
+                "Purchase Order Item",
+                po_detail,
+                ["parent", "item_code", "qty", "received_qty"],
+                as_dict=True,
+            )
+            if not po_item:
+                frappe.throw(
+                    f"The linked Purchase Order Item {po_detail} does not exist."
+                )
+            if po_item.item_code != row.item_code:
+                frappe.throw(
+                    "Purchase Invoice Item does not match the linked "
+                    "Purchase Order Item."
+                )
+            already_billed = frappe.db.sql(
+                """
+                SELECT COALESCE(SUM(pii.qty), 0)
+                FROM `tabPurchase Invoice Item` pii
+                INNER JOIN `tabPurchase Invoice` pi
+                    ON pi.name = pii.parent
+                WHERE pii.po_detail = %s
+                    AND pii.parent != %s
+                    AND pi.docstatus = 1
+                """,
+                (po_detail, doc.name or ""),
+            )[0][0]
+            remaining = max(
+                min(flt(po_item.qty), flt(po_item.received_qty))
+                - flt(already_billed),
+                0,
+            )
+            if flt(row.qty) > remaining:
+                frappe.throw(
+                    "Purchase Invoice quantity for {0} exceeds the outstanding "
+                    "received quantity against the Purchase Order."
+                    .format(row.item_code)
+                )
+
+        pr_detail = getattr(row, "pr_detail", None)
+        if pr_detail:
+            pr_item = frappe.db.get_value(
+                "Purchase Receipt Item",
+                pr_detail,
+                ["parent", "item_code", "qty"],
+                as_dict=True,
+            )
+            if not pr_item:
+                frappe.throw(
+                    f"The linked Purchase Receipt Item {pr_detail} does not exist."
+                )
+            if pr_item.item_code != row.item_code:
+                frappe.throw(
+                    "Purchase Invoice Item does not match the linked "
+                    "Purchase Receipt Item."
+                )
+            already_billed = frappe.db.sql(
+                """
+                SELECT COALESCE(SUM(pii.qty), 0)
+                FROM `tabPurchase Invoice Item` pii
+                INNER JOIN `tabPurchase Invoice` pi
+                    ON pi.name = pii.parent
+                WHERE pii.pr_detail = %s
+                    AND pii.parent != %s
+                    AND pi.docstatus = 1
+                """,
+                (pr_detail, doc.name or ""),
+            )[0][0]
+            remaining = max(
+                flt(pr_item.qty) - flt(already_billed),
+                0,
+            )
+            if flt(row.qty) > remaining:
+                frappe.throw(
+                    "Purchase Invoice quantity for {0} exceeds the outstanding "
+                    "Purchase Receipt quantity."
+                    .format(row.item_code)
+                )
 
     # A Farmer can only create invoices for their own account.
     if is_farmer:

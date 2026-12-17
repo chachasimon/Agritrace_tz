@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import flt
 
 
 def validate_purchase_receipt(doc, method=None):
@@ -106,3 +107,48 @@ def validate_purchase_receipt(doc, method=None):
                 frappe.throw(
                     "The linked Purchase Order belongs to another Farm."
                 )
+
+            po_item_name = getattr(row, "purchase_order_item", None)
+            if po_item_name:
+                po_item = frappe.db.get_value(
+                    "Purchase Order Item",
+                    po_item_name,
+                    ["qty", "received_qty", "item_code", "parent"],
+                    as_dict=True,
+                )
+                if not po_item:
+                    frappe.throw(
+                        f"Purchase Order Item {po_item_name} does not exist."
+                    )
+                if po_item.parent != row.purchase_order:
+                    frappe.throw(
+                        "Purchase Receipt Item does not belong to the linked "
+                        "Purchase Order."
+                    )
+                if po_item.item_code != row.item_code:
+                    frappe.throw(
+                        "Purchase Receipt Item does not match the linked "
+                        "Purchase Order Item."
+                    )
+
+        if flt(row.qty) <= 0:
+            frappe.throw("Purchase Receipt quantity must be greater than zero.")
+
+        if row.purchase_order_item:
+            po_item = frappe.db.get_value(
+                "Purchase Order Item",
+                row.purchase_order_item,
+                ["qty", "received_qty"],
+                as_dict=True,
+            )
+            if po_item:
+                outstanding = max(
+                    flt(po_item.qty) - flt(po_item.received_qty),
+                    0,
+                )
+                if flt(row.qty) > outstanding:
+                    frappe.throw(
+                        "Purchase Receipt quantity for {0} exceeds the outstanding "
+                        "Purchase Order quantity. Outstanding quantity: {1}."
+                        .format(row.item_code, outstanding)
+                    )

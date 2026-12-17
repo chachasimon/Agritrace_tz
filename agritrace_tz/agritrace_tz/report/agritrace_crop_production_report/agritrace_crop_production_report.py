@@ -23,12 +23,6 @@ def get_columns():
             "width": 160
         },
         {
-            "label": _("Harvest Reference"),
-            "fieldname": "harvest_reference",
-            "fieldtype": "Data",
-            "width": 150
-        },
-        {
             "label": _("Farmer"),
             "fieldname": "farmer",
             "fieldtype": "Link",
@@ -113,7 +107,6 @@ def get_data(filters):
         filters=conditions,
         fields=[
             "name",
-            "harvest_reference",
             "farmer",
             "farm",
             "crop_cycle",
@@ -180,7 +173,6 @@ def get_data(filters):
         for detail in details:
             data.append([
                 record.name,
-                record.harvest_reference,
                 record.farmer,
                 record.farm,
                 record.crop_cycle,
