@@ -5,13 +5,75 @@ from frappe.tests import UnitTestCase
 
 from agritrace_tz.agritrace_tz.purchase_order import validate_purchase_order
 from agritrace_tz.agritrace_tz.purchase_receipt import validate_purchase_receipt
-from agritrace_tz.agritrace_tz.purchase_invoice import validate_purchase_invoice
+from agritrace_tz.agritrace_tz.purchase_invoice import (
+    validate_monthly_worker_salary_invoice,
+    validate_purchase_invoice,
+)
 from agritrace_tz.agritrace_tz.payment_entry import (
     validate_farmer_supplier_payment,
 )
+from agritrace_tz.agritrace_tz.permission import get_payment_entry_query
 
 
 class TestProcurementWorkflow(UnitTestCase):
+    def test_new_fixed_wage_worker_invoice_is_rejected(self):
+        doc = frappe._dict(
+            custom_farm_worker="Worker-1",
+            custom_salary_month="2026-12-01",
+            custom_farm_worker_assignment=None,
+            is_new=lambda: True,
+        )
+
+        with self.assertRaises(frappe.ValidationError):
+            validate_monthly_worker_salary_invoice(doc)
+
+    def test_existing_fixed_wage_invoice_cannot_be_submitted(self):
+        doc = frappe._dict(
+            custom_farm_worker="Worker-1",
+            custom_salary_month="2026-12-01",
+            custom_farm_worker_assignment=None,
+            is_new=lambda: False,
+        )
+
+        with self.assertRaises(frappe.ValidationError):
+            validate_monthly_worker_salary_invoice(doc, "before_submit")
+
+    def test_ordinary_procurement_invoice_is_not_treated_as_worker_payroll(self):
+        doc = frappe._dict(
+            custom_farm_worker=None,
+            custom_salary_month=None,
+            custom_farm_worker_assignment=None,
+        )
+
+        validate_monthly_worker_salary_invoice(doc)
+
+    def test_legacy_task_invoice_still_uses_task_settlement_validation(self):
+        doc = frappe._dict(
+            custom_farm_worker="Worker-1",
+            custom_salary_month=None,
+            custom_farm_worker_assignment="ASSIGNMENT-1",
+        )
+
+        with patch(
+            "agritrace_tz.agritrace_tz.purchase_invoice.validate_task_purchase_invoice"
+        ) as validate_task_invoice:
+            validate_monthly_worker_salary_invoice(doc)
+
+        validate_task_invoice.assert_called_once_with(doc)
+
+    def test_farmer_payment_entry_permissions_keep_only_legacy_task_route(self):
+        with (
+            patch.object(frappe, "get_roles", return_value=["Farmer"]),
+            patch(
+                "agritrace_tz.agritrace_tz.permission.get_linked_farmer",
+                return_value="Farmer-1",
+            ),
+        ):
+            condition = get_payment_entry_query("farmer@example.com")
+
+        self.assertIn("custom_farm_worker_assignment", condition)
+        self.assertNotIn("COALESCE(pi.custom_salary_month, '') !=", condition)
+
     def test_purchase_order_accepts_partial_material_request_fulfillment(self):
         doc = frappe._dict(
             custom_farmer="Farmer-1",

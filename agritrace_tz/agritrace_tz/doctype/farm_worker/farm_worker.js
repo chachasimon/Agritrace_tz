@@ -3,6 +3,8 @@
 
 frappe.ui.form.on("Farm Worker", {
     refresh(frm) {
+        set_employee_requirement(frm);
+
         if (frm.is_new() || frm.doc.status !== "Active") {
             return;
         }
@@ -14,19 +16,20 @@ frappe.ui.form.on("Farm Worker", {
                 __("Payroll")
             );
         }
+    },
 
-        if (
-            frm.doc.payment_type === "Monthly" &&
-            !frm.doc.custom_employee
-        ) {
-            frm.add_custom_button(
-                __("Generate Monthly Salary Invoice"),
-                () => generate_monthly_salary_invoice(frm),
-                __("Payments")
-            );
-        }
+    payment_type(frm) {
+        set_employee_requirement(frm);
     }
 });
+
+function set_employee_requirement(frm) {
+    frm.set_df_property(
+        "custom_employee",
+        "reqd",
+        ["Daily", "Weekly", "Monthly"].includes(frm.doc.payment_type)
+    );
+}
 
 async function setup_fixed_pay(frm) {
     if (!frm.doc.custom_employee) {
@@ -73,50 +76,4 @@ function show_payroll_action_error(title, error) {
         message: error.message || __("An unexpected error occurred."),
         indicator: "red"
     });
-}
-
-function generate_monthly_salary_invoice(frm) {
-    const dialog = new frappe.ui.Dialog({
-        title: __("Generate Monthly Salary Invoice"),
-        fields: [
-            {
-                fieldname: "salary_month",
-                label: __("Salary Month"),
-                fieldtype: "Date",
-                reqd: 1,
-                default: frappe.datetime.get_today().slice(0, 7) + "-01"
-            }
-        ],
-        primary_action_label: __("Generate Draft Invoice"),
-        primary_action(values) {
-            frappe.call({
-                method: "agritrace_tz.agritrace_tz.doctype.farm_worker.farm_worker.generate_monthly_salary_invoice",
-                args: {
-                    worker_name: frm.doc.name,
-                    salary_month: values.salary_month
-                },
-                freeze: true,
-                freeze_message: __("Generating Monthly Salary Invoice..."),
-                callback(response) {
-                    if (!response.exc && response.message) {
-                        dialog.hide();
-                        frappe.show_alert({
-                            message: __(
-                                "Draft Purchase Invoice {0} created successfully.",
-                                [response.message.name]
-                            ),
-                            indicator: "green"
-                        });
-                        frappe.set_route(
-                            "Form",
-                            "Purchase Invoice",
-                            response.message.name
-                        );
-                    }
-                }
-            });
-        }
-    });
-
-    dialog.show();
 }

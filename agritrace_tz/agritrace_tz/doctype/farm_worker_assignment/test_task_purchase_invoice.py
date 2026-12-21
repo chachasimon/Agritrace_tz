@@ -201,3 +201,29 @@ class TestFarmerTaskInvoicePayment(UnitTestCase):
 
             with self.assertRaises(frappe.ValidationError):
                 validate_farmer_salary_payment(self.doc)
+
+    def test_farmer_cannot_pay_a_monthly_worker_purchase_invoice(self):
+        monthly_invoice = frappe._dict(
+            docstatus=1,
+            supplier="Supplier-1",
+            custom_farmer="Farmer-1",
+            custom_farm="Farm-1",
+            custom_farm_worker="Worker-1",
+            custom_salary_month="2026-12-01",
+            custom_farm_worker_assignment=None,
+        )
+
+        with (
+            patch.dict(frappe.session, {"user": "farmer@example.com"}),
+            patch.object(frappe, "get_roles", return_value=["Farmer"]),
+            patch.object(
+                frappe.db,
+                "get_value",
+                side_effect=["Farmer-1", monthly_invoice],
+            ),
+            self.assertRaisesRegex(
+                frappe.ValidationError,
+                "not an eligible Farm Worker settlement invoice",
+            ),
+        ):
+            validate_farmer_salary_payment(self.doc)

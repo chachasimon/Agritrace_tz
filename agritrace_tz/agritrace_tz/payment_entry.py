@@ -3,7 +3,7 @@ from frappe import _
 
 
 def validate_farmer_payment_entry(doc, method=None):
-    """Route Farmer Payment Entries to the worker-salary or procurement validator."""
+    """Route Farmer Payment Entries to the legacy-worker or procurement validator."""
 
     user = frappe.session.user
     roles = frappe.get_roles(user)
@@ -19,7 +19,7 @@ def validate_farmer_payment_entry(doc, method=None):
         return
 
     references = doc.get("references") or []
-    is_worker_salary_payment = bool(
+    is_worker_invoice_payment = bool(
         references
         and all(
             row.reference_doctype == "Purchase Invoice"
@@ -32,7 +32,7 @@ def validate_farmer_payment_entry(doc, method=None):
         )
     )
 
-    if is_worker_salary_payment:
+    if is_worker_invoice_payment:
         validate_farmer_salary_payment(doc, method)
         return
 
@@ -90,9 +90,7 @@ def validate_farmer_supplier_payment(doc):
                 _("Only submitted Purchase Invoices can be paid.")
             )
         if invoice.custom_farm_worker or invoice.custom_farm_worker_assignment:
-            frappe.throw(
-                _("Use the Farm Worker salary/payment workflow for worker invoices.")
-            )
+            frappe.throw(_("Worker invoices must use their designated payment route."))
         if invoice.custom_salary_month:
             frappe.throw(
                 _("Use the Farm Worker salary/payment workflow for salary invoices.")
@@ -149,8 +147,7 @@ def validate_farmer_supplier_payment(doc):
 
 def validate_farmer_salary_payment(doc, method=None):
     """
-    Restrict Farmers to paying only their own submitted
-    monthly Farm Worker salary Purchase Invoices.
+    Restrict Farmers to paying their own legacy Per Task settlements.
 
     Other authorized roles retain standard ERPNext behaviour.
     """
@@ -198,7 +195,7 @@ def validate_farmer_salary_payment(doc, method=None):
 
     if not references:
         frappe.throw(
-            _("Please select a salary Purchase Invoice to pay.")
+            _("Please select a Farm Worker settlement Purchase Invoice to pay.")
         )
 
     invoice_ownership = []
@@ -208,7 +205,7 @@ def validate_farmer_salary_payment(doc, method=None):
         # Reject every reference that is not a Purchase Invoice.
         if row.reference_doctype != "Purchase Invoice":
             frappe.throw(
-                _("Farmers can only pay salary Purchase Invoices.")
+                _("Farmers can only pay eligible Farm Worker settlement invoices.")
             )
 
         if not row.reference_name:
@@ -233,15 +230,15 @@ def validate_farmer_salary_payment(doc, method=None):
 
         if not invoice or invoice.docstatus != 1:
             frappe.throw(
-                _("Only submitted Farm Worker Purchase Invoices can be paid.")
+                _("Only submitted Farm Worker settlement Purchase Invoices can be paid.")
             )
 
-        if not invoice.custom_farm_worker or not (
-            invoice.custom_salary_month
-            or invoice.custom_farm_worker_assignment
-        ):
+        if not invoice.custom_farm_worker or not invoice.custom_farm_worker_assignment:
             frappe.throw(
-                _("The selected Purchase Invoice is not a Farm Worker settlement invoice.")
+                _(
+                    "The selected Purchase Invoice is not an eligible "
+                    "Farm Worker settlement invoice."
+                )
             )
 
         worker = frappe.db.get_value(
@@ -259,24 +256,24 @@ def validate_farmer_salary_payment(doc, method=None):
 
         if not worker:
             frappe.throw(
-                _("The Farm Worker linked to this salary invoice does not exist.")
+                _("The Farm Worker linked to this settlement invoice does not exist.")
             )
 
         # Confirm the worker belongs to the logged-in Farmer.
         if worker.farmer != farmer:
             frappe.throw(
-                _("You can only pay salary invoices for your own Farm Workers.")
+                _("You can only pay settlement invoices for your own Farm Workers.")
             )
 
         if invoice.custom_farmer != farmer:
             frappe.throw(
-                _("The salary invoice does not belong to your Farmer account.")
+                _("The settlement invoice does not belong to your Farmer account.")
             )
 
         # Confirm the Supplier belongs to the linked worker.
         if worker.supplier != invoice.supplier:
             frappe.throw(
-                _("The salary invoice Supplier does not match the Farm Worker.")
+                _("The settlement invoice Supplier does not match the Farm Worker.")
             )
 
         if doc.party != invoice.supplier:
@@ -289,39 +286,25 @@ def validate_farmer_salary_payment(doc, method=None):
                 _("The worker invoice must be linked to a Farm.")
             )
 
-        if invoice.custom_farm_worker_assignment:
-            if worker.payment_type != "Per Task" or worker.custom_employee:
-                frappe.throw(
-                    _("Task Purchase Invoices are only valid for non-employee Per Task workers.")
-                )
-            assignment = frappe.db.get_value(
-                "Farm Worker Assignment",
-                invoice.custom_farm_worker_assignment,
-                ["worker", "farmer", "farm"],
-                as_dict=True,
+        if worker.payment_type != "Per Task" or worker.custom_employee:
+            frappe.throw(
+                _("Task Purchase Invoices are only valid for non-employee Per Task workers.")
             )
-            if (
-                not assignment
-                or assignment.worker != invoice.custom_farm_worker
-                or assignment.farmer != invoice.custom_farmer
-                or assignment.farm != invoice.custom_farm
-            ):
-                frappe.throw(
-                    _("The task invoice does not match its Farm Worker Assignment.")
-                )
-        else:
-            if not invoice.custom_salary_month:
-                frappe.throw(
-                    _("The Salary Month is required for a monthly worker invoice.")
-                )
-            if worker.payment_type != "Monthly" or worker.custom_employee:
-                frappe.throw(
-                    _("Monthly Supplier invoices are only for workers not linked to HRMS payroll.")
-                )
-            if worker.custom_farm != invoice.custom_farm:
-                frappe.throw(
-                    _("The salary invoice Farm does not match the Farm assigned to the Worker.")
-                )
+        assignment = frappe.db.get_value(
+            "Farm Worker Assignment",
+            invoice.custom_farm_worker_assignment,
+            ["worker", "farmer", "farm"],
+            as_dict=True,
+        )
+        if (
+            not assignment
+            or assignment.worker != invoice.custom_farm_worker
+            or assignment.farmer != invoice.custom_farmer
+            or assignment.farm != invoice.custom_farm
+        ):
+            frappe.throw(
+                _("The task invoice does not match its Farm Worker Assignment.")
+            )
 
         # Confirm the Farm belongs to the logged-in Farmer.
         farm_farmer = frappe.db.get_value(
@@ -349,7 +332,10 @@ def validate_farmer_salary_payment(doc, method=None):
 
     if len(ownership_pairs) != 1:
         frappe.throw(
-            _("A Payment Entry cannot combine salary invoices from different Farmers or Farms.")
+            _(
+                "A Payment Entry cannot combine worker settlements "
+                "from different Farmers or Farms."
+            )
         )
 
     # Do not trust ownership values entered by the user.
@@ -358,12 +344,12 @@ def validate_farmer_salary_payment(doc, method=None):
 
     if doc.custom_farmer and doc.custom_farmer != verified_farmer:
         frappe.throw(
-            _("The selected Farmer does not match the salary invoice.")
+            _("The selected Farmer does not match the worker settlement.")
         )
 
     if doc.custom_farm and doc.custom_farm != verified_farm:
         frappe.throw(
-            _("The selected Farm does not match the salary invoice.")
+            _("The selected Farm does not match the worker settlement.")
         )
 
     doc.custom_farmer = verified_farmer

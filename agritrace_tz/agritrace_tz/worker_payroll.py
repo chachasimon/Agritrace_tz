@@ -33,8 +33,12 @@ def validate_farm_worker_employee_link(doc, method=None):
             "to an HRMS Employee. Use the Farm Worker Assignment settlement "
             "workflow for their task payments."
         )
-    if doc.payment_type == "Daily" and not doc.custom_employee:
-        frappe.throw("Daily Farm Workers must be linked to an HRMS Employee.")
+    if doc.payment_type in {"Daily", "Weekly", "Monthly"} and not doc.custom_employee:
+        frappe.throw(
+            _("{0} Farm Workers must be linked to an HRMS Employee.").format(
+                doc.payment_type
+            )
+        )
 
     if (
         previous
@@ -296,8 +300,9 @@ def set_fixed_worker_salary_slip_period(doc, method=None):
 
 def validate_fixed_worker_invoice_route(worker):
     if worker.custom_employee:
+        worker_name = worker.get("name") or worker.get("worker_name") or _("Unknown")
         frappe.throw(
-            f"Farm Worker {worker.name} is linked to HRMS Employee "
+            f"Farm Worker {worker_name} is linked to HRMS Employee "
             f"{worker.custom_employee}. Pay this worker through HRMS payroll, "
             "not a Supplier Purchase Invoice."
         )

@@ -495,18 +495,6 @@ def get_payment_entry_query(user=None):
                             AND COALESCE(pi.custom_farm, '') != ''
                         )
                         OR (
-                            COALESCE(pi.custom_farm_worker_assignment, '') = ''
-                            AND COALESCE(pi.custom_salary_month, '') != ''
-                            AND worker.name IS NOT NULL
-                            AND COALESCE(worker.farmer, '') = {escaped_farmer}
-                            AND COALESCE(worker.supplier, '') =
-                                COALESCE(pi.supplier, '')
-                            AND COALESCE(worker.payment_type, '') = 'Monthly'
-                            AND COALESCE(worker.custom_employee, '') = ''
-                            AND COALESCE(worker.custom_farm, '') =
-                                COALESCE(pi.custom_farm, '')
-                        )
-                        OR (
                             COALESCE(pi.custom_farm_worker_assignment, '') != ''
                             AND worker.name IS NOT NULL
                             AND COALESCE(worker.farmer, '') = {escaped_farmer}

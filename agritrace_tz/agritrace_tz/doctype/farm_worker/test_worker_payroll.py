@@ -6,6 +6,9 @@ from frappe.tests import UnitTestCase
 from agritrace_tz.agritrace_tz.doctype.farm_worker_assignment.farm_worker_assignment import (
     FarmWorkerAssignment,
 )
+from agritrace_tz.agritrace_tz.doctype.farm_worker.farm_worker import (
+    generate_monthly_salary_invoice,
+)
 from agritrace_tz.agritrace_tz.worker_payroll import (
     PER_TASK_RETIREMENT_DATE,
     set_fixed_worker_salary_slip_period,
@@ -29,6 +32,34 @@ class TestWorkerPayrollRoutes(UnitTestCase):
 
         with self.assertRaises(frappe.ValidationError):
             validate_farm_worker_employee_link(worker)
+
+    def test_fixed_wage_workers_must_be_linked_to_hrms_employee(self):
+        for payment_type in ("Daily", "Weekly", "Monthly"):
+            with self.subTest(payment_type=payment_type):
+                worker = frappe._dict(
+                    payment_type=payment_type,
+                    custom_employee=None,
+                )
+
+                with self.assertRaises(frappe.ValidationError):
+                    validate_farm_worker_employee_link(worker)
+
+    def test_fixed_wage_worker_with_employee_link_passes_route_validation(self):
+        for payment_type in ("Daily", "Weekly", "Monthly"):
+            with self.subTest(payment_type=payment_type):
+                worker = frappe._dict(
+                    payment_type=payment_type,
+                    custom_employee="HR-EMP-00001",
+                )
+
+                validate_farm_worker_employee_link(worker)
+
+    def test_monthly_salary_invoice_endpoint_is_retired(self):
+        with self.assertRaisesRegex(
+            frappe.ValidationError,
+            "must be paid through HRMS payroll",
+        ):
+            generate_monthly_salary_invoice("Worker 1", "2026-12-01")
 
     def test_new_per_task_worker_is_rejected(self):
         worker = frappe._dict(
