@@ -1,0 +1,102 @@
+{% extends "templates/web.html" %}
+
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261222-4">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+{% endblock %}
+
+{% block page_content %}
+<div class="public-photo-page public-photo-page--operations">
+{% include "templates/includes/site_header.html" %}
+<div class="marketing-page">
+    <section class="marketing-page-hero">
+        <div class="container">
+            <span class="eyebrow">Farm operations</span>
+            <h1>Follow the season from setup through harvest.</h1>
+            <p>
+                AgriTrace connects the farm structure, crop cycle, and
+                operational records that describe what happens in the field.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container marketing-operations-layout">
+            <div class="marketing-operations-intro">
+                <span class="eyebrow">How the work connects</span>
+                <h2 class="section-title">Build a useful picture, one farm record at a time.</h2>
+                <p class="section-copy">
+                    Start with where and what you are growing, record the work
+                    as it happens, then review production and costs.
+                </p>
+            </div>
+            <div class="marketing-steps">
+                <article class="marketing-step">
+                    <span class="timeline-bullet" aria-hidden="true"></span>
+                    <div>
+                        <span class="home-step-label">01 / Set up</span>
+                        <h3>Connect farms, plots, and crop cycles</h3>
+                        <p class="muted">
+                            Give activities and harvest records a farm,
+                            location, and season to belong to.
+                        </p>
+                    </div>
+                </article>
+                <article class="marketing-step">
+                    <span class="timeline-bullet" aria-hidden="true"></span>
+                    <div>
+                        <span class="home-step-label">02 / Coordinate</span>
+                        <h3>Organize field work and resources</h3>
+                        <p class="muted">
+                            Record activities, worker assignments, irrigation,
+                            equipment use, and input issues.
+                        </p>
+                    </div>
+                </article>
+                <article class="marketing-step">
+                    <span class="timeline-bullet" aria-hidden="true"></span>
+                    <div>
+                        <span class="home-step-label">03 / Harvest</span>
+                        <h3>Capture produce and quality records</h3>
+                        <p class="muted">
+                            Record quantities by grade, inspections, and
+                            movement into inventory.
+                        </p>
+                    </div>
+                </article>
+                <article class="marketing-step">
+                    <span class="timeline-bullet" aria-hidden="true"></span>
+                    <div>
+                        <span class="home-step-label">04 / Review</span>
+                        <h3>Use the records to understand farm activity</h3>
+                        <p class="muted">
+                            Review production and costs through reports based
+                            on submitted and mapped records.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section marketing-callout-section">
+        <div class="container marketing-callout">
+            <span class="home-feature-icon" aria-hidden="true">i</span>
+            <div>
+                <h2>Worker approvals stay tied to recorded work</h2>
+                <p>
+                    For eligible daily-paid work, a farmer can approve completed
+                    work for a date and record the linked attendance.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% include "templates/includes/site_footer.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "templates/web.html" %}
+
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261222-4">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+{% endblock %}
+
+{% block page_content %}
+<div class="public-photo-page public-photo-page--insights">
+{% include "templates/includes/site_header.html" %}
+<div class="marketing-page">
+    <section class="marketing-page-hero">
+        <div class="container">
+            <span class="eyebrow">Farm insights</span>
+            <h1>Review production, stock, and finances with context.</h1>
+            <p>
+                Turn recorded farm activity into reports that help you
+                understand what has happened across crops and seasons.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container marketing-insight-grid">
+            <article class="panel marketing-insight-card">
+                <span class="home-feature-icon" aria-hidden="true">01</span>
+                <h2>Production and harvest</h2>
+                <p>
+                    Review harvest quantities by crop, grade, and unit, and
+                    follow crop-cycle production over time.
+                </p>
+            </article>
+            <article class="panel marketing-insight-card">
+                <span class="home-feature-icon" aria-hidden="true">02</span>
+                <h2>Inputs and inventory</h2>
+                <p>
+                    Check recorded input issues, stock movement, inventory
+                    valuation, and low-stock indicators.
+                </p>
+            </article>
+            <article class="panel marketing-insight-card">
+                <span class="home-feature-icon" aria-hidden="true">03</span>
+                <h2>Budgets and farm finances</h2>
+                <p>
+                    Compare budgets with mapped costs and review farm-linked
+                    income and expense records.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section marketing-callout-section">
+        <div class="container marketing-callout marketing-insight-note">
+            <span class="home-feature-icon" aria-hidden="true">i</span>
+            <div>
+                <h2>Reports show what the available records support</h2>
+                <p>
+                    Results depend on recorded data, permissions, and verified
+                    farm mappings. Some financial views are partial and should
+                    not be interpreted as complete farm profitability.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section marketing-cta-section">
+        <div class="container marketing-cta">
+            <div>
+                <span class="eyebrow">Explore your farm reports</span>
+                <h2>Sign in to review the records available to your account.</h2>
+            </div>
+            <a class="button primary" href="{{ frappe.get_url('/login') }}">Farmer login</a>
+        </div>
+    </section>
+</div>
+{% include "templates/includes/site_footer.html" %}
+</div>
+{% endblock %}

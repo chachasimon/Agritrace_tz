@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from frappe.utils import getdate, nowdate
 
 from agritrace_tz.agritrace_tz.permission import get_linked_farmer, is_privileged_user
 
@@ -27,6 +28,8 @@ def _resolve_farmer_for_portal(user):
 def get_farmer_dashboard_summary():
     """Return a Farmer-scoped summary intended for the dashboard and portal pages."""
     farmer = _resolve_farmer_for_portal(frappe.session.user)
+    today = getdate(nowdate())
+    year_start = today.replace(month=1, day=1)
 
     farms = frappe.get_all(
         "Farm",
@@ -36,6 +39,10 @@ def get_farmer_dashboard_summary():
         limit_page_length=5,
     )
 
+    active_farm_count = frappe.db.count(
+        "Farm",
+        {"farmer": farmer, "status": "Active"},
+    )
     crop_cycles = frappe.db.count("Crop Cycle", {"farmer": farmer})
     active_activities = frappe.db.count("Agricultural Activity", {"farmer": farmer})
     harvest_records = frappe.db.count("Harvest Record", {"farmer": farmer})
@@ -44,18 +51,18 @@ def get_farmer_dashboard_summary():
         """
             SELECT COALESCE(SUM(amount), 0)
             FROM `tabFarm Expense`
-            WHERE farmer = %s
+            WHERE farmer = %s AND expense_date BETWEEN %s AND %s
         """,
-        (farmer,),
+        (farmer, year_start, today),
     )[0][0] or 0
 
     income_total = frappe.db.sql(
         """
             SELECT COALESCE(SUM(amount), 0)
             FROM `tabFarm Income`
-            WHERE farmer = %s
+            WHERE farmer = %s AND income_date BETWEEN %s AND %s
         """,
-        (farmer,),
+        (farmer, year_start, today),
     )[0][0] or 0
 
     return {
@@ -63,7 +70,7 @@ def get_farmer_dashboard_summary():
         "farmer_name": frappe.db.get_value("Farmer", farmer, "farmer_name"),
         "farms": farms,
         "metrics": {
-            "farm_count": len(farms),
+            "farm_count": active_farm_count,
             "crop_cycle_count": crop_cycles,
             "activity_count": active_activities,
             "harvest_count": harvest_records,

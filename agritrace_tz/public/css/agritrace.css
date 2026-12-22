@@ -720,19 +720,7 @@ textarea {
     align-items: center;
     padding: 5rem 0;
     overflow: hidden;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(15, 35, 25, 0.88) 0%,
-            rgba(15, 45, 30, 0.72) 55%,
-            rgba(15, 45, 30, 0.35) 100%
-        ),
-        url("/assets/agritrace_tz/pexels-tomfisk-34014614.jpg");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: transparent;
 }
 
 .home-hero-panel {
@@ -865,4 +853,683 @@ textarea {
     .home-hero .hero-metrics {
         grid-template-columns: 1fr;
     }
+}
+
+.home-workflow-card {
+  width: min(100%, 440px);
+  justify-self: end;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 26px;
+  background: rgba(250, 252, 248, 0.96);
+  box-shadow: 0 28px 70px rgba(8, 31, 19, 0.28);
+  color: var(--agrifarm-ink);
+}
+
+.home-workflow-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--agrifarm-border);
+}
+
+.home-workflow-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--agrifarm-green-900);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.home-workflow-label,
+.home-step-label {
+  display: block;
+  color: var(--agrifarm-green-700);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.home-workflow-heading h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.home-workflow-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0.35rem 0 0;
+  list-style: none;
+}
+
+.home-workflow-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--agrifarm-border);
+}
+
+.home-workflow-list li:last-child {
+  border-bottom: 0;
+}
+
+.home-workflow-icon,
+.home-feature-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--agrifarm-green-100);
+  color: var(--agrifarm-green-900);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.home-workflow-list strong,
+.home-workflow-list li div > span {
+  display: block;
+}
+
+.home-workflow-list strong {
+  margin-bottom: 0.12rem;
+}
+
+.home-workflow-list li div > span {
+  color: var(--agrifarm-muted);
+  font-size: 0.88rem;
+}
+
+.home-workflow-note {
+  margin: 0.8rem 0 0;
+  color: var(--agrifarm-muted);
+  font-size: 0.82rem;
+}
+
+.home-feature-grid .card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-feature-grid .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px rgba(17, 42, 25, 0.12);
+}
+
+.home-feature-grid .card h3 {
+  margin-top: 1rem;
+}
+
+.home-operations-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.home-operations-intro {
+  position: sticky;
+  top: 110px;
+}
+
+.home-operations-intro .section-title,
+.home-insights-panel .section-title {
+  margin-top: 1rem;
+}
+
+.section-copy {
+  max-width: 38rem;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.home-operations-steps {
+  display: grid;
+  gap: 0;
+  padding: 0.3rem 0 0 0.2rem;
+}
+
+.home-operation-step {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0 0 1.65rem;
+}
+
+.home-operation-step:not(:last-child) {
+  border-left: 1px solid rgba(31, 122, 77, 0.2);
+}
+
+.home-operation-step .timeline-bullet {
+  margin-top: 0.25rem;
+}
+
+.home-operation-step h3 {
+  margin: 0.35rem 0;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.home-operation-step p {
+  margin: 0;
+}
+
+.home-insights-section {
+  background: linear-gradient(180deg, #edf5ee 0%, #f6f8f2 100%);
+}
+
+.home-insights-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  border: 1px solid rgba(20, 52, 35, 0.08);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--agrifarm-shadow);
+}
+
+.home-insight-list {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.home-insight-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--agrifarm-border);
+}
+
+.home-insight-item > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--agrifarm-green-100);
+  color: var(--agrifarm-green-900);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.home-insight-item strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.home-insight-item p,
+.home-cta-panel p {
+  margin: 0;
+  color: var(--agrifarm-muted);
+}
+
+.home-insight-note {
+  margin: 0.85rem 0 0;
+  color: var(--agrifarm-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.home-cta-section {
+  padding-top: 1rem;
+}
+
+.home-cta-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(94, 175, 115, 0.28), transparent 30%),
+    var(--agrifarm-green-900);
+  color: #fff;
+}
+
+.home-cta-panel .eyebrow {
+  background: rgba(255, 255, 255, 0.12);
+  color: #d7f0dd;
+}
+
+.home-cta-panel h2 {
+  max-width: 42rem;
+  margin: 1rem 0 0.5rem;
+  font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.home-cta-panel p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.home-cta-panel .button.primary {
+  flex: 0 0 auto;
+  background: #fff;
+  color: var(--agrifarm-green-900);
+  box-shadow: none;
+}
+
+@media (max-width: 980px) {
+  .home-operations-layout,
+  .home-insights-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .home-operations-intro {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-workflow-card {
+    justify-self: stretch;
+  }
+
+  .home-cta-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.home-pages-section {
+  padding-top: 1rem;
+}
+
+.home-page-link {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-page-link:hover,
+.home-page-link:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px rgba(17, 42, 25, 0.12);
+}
+
+.home-page-link h3 {
+  margin: 1rem 0 0.5rem;
+}
+
+.home-page-link p {
+  margin: 0;
+  color: var(--agrifarm-muted);
+}
+
+.home-page-link-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--agrifarm-green-900);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.marketing-page-hero {
+  padding: clamp(3rem, 8vw, 6.5rem) 0;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(94, 175, 115, 0.18), transparent 28%),
+    linear-gradient(135deg, #edf7ee 0%, #f8faf6 72%);
+  border-bottom: 1px solid var(--agrifarm-border);
+}
+
+.marketing-page-hero h1 {
+  max-width: 58rem;
+  margin: 1rem 0 0.85rem;
+  color: var(--agrifarm-ink);
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+
+.marketing-page-hero p {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--agrifarm-muted);
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+.marketing-card-grid,
+.marketing-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.marketing-card {
+  min-height: 230px;
+}
+
+.marketing-card h2,
+.marketing-insight-card h2 {
+  margin: 1rem 0 0.55rem;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.marketing-card p,
+.marketing-insight-card p {
+  margin: 0;
+  color: var(--agrifarm-muted);
+}
+
+.marketing-operations-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.marketing-operations-intro {
+  position: sticky;
+  top: 110px;
+}
+
+.marketing-operations-intro .section-title {
+  margin-top: 1rem;
+}
+
+.marketing-steps {
+  display: grid;
+  gap: 0;
+  padding: 0.3rem 0 0 0.2rem;
+}
+
+.marketing-step {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0 0 1.65rem;
+}
+
+.marketing-step:not(:last-child) {
+  border-left: 1px solid rgba(31, 122, 77, 0.2);
+}
+
+.marketing-step .timeline-bullet {
+  margin-top: 0.25rem;
+}
+
+.marketing-step h3 {
+  margin: 0.35rem 0;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.marketing-step p {
+  margin: 0;
+}
+
+.marketing-insight-card {
+  min-height: 230px;
+}
+
+.marketing-callout-section {
+  padding-top: 0;
+}
+
+.marketing-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid rgba(31, 122, 77, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f1f8f2, #fff);
+}
+
+.marketing-callout h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.marketing-callout p {
+  margin: 0;
+  color: var(--agrifarm-muted);
+}
+
+.marketing-insight-note {
+  background: #f7f7f1;
+  border-color: rgba(86, 113, 94, 0.18);
+}
+
+.marketing-cta-section {
+  padding-top: 0;
+}
+
+.marketing-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(94, 175, 115, 0.28), transparent 30%),
+    var(--agrifarm-green-900);
+  color: #fff;
+}
+
+.marketing-cta .eyebrow {
+  background: rgba(255, 255, 255, 0.12);
+  color: #d7f0dd;
+}
+
+.marketing-cta h2 {
+  max-width: 42rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.marketing-cta .button.primary {
+  flex: 0 0 auto;
+  background: #fff;
+  color: var(--agrifarm-green-900);
+  box-shadow: none;
+}
+
+@media (max-width: 980px) {
+  .marketing-card-grid,
+  .marketing-insight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .marketing-operations-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .marketing-operations-intro {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-page-links,
+  .marketing-card-grid,
+  .marketing-insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-page-link,
+  .marketing-card,
+  .marketing-insight-card {
+    min-height: auto;
+  }
+
+  .marketing-cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.public-photo-page {
+  min-height: 100vh;
+  color: #fff;
+  background: transparent;
+}
+
+body:has(.public-photo-page) {
+  overflow-x: hidden;
+  color: #fff;
+  background-color: #103c25;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body:has(.public-photo-page) .page-content-wrapper > main.container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.public-photo-page) > .navbar,
+body:has(.public-photo-page) > .web-footer {
+  display: none !important;
+}
+
+body:has(.public-photo-page--home) {
+  background-image:
+    linear-gradient(rgba(5, 34, 19, 0.78), rgba(5, 34, 19, 0.86)),
+    url("/assets/agritrace_tz/pexels-tomfisk-34014614.jpg");
+}
+
+body:has(.public-photo-page--features) {
+  background-image:
+    linear-gradient(rgba(5, 34, 19, 0.8), rgba(5, 34, 19, 0.88)),
+    url("/assets/agritrace_tz/features-bg.jpg");
+}
+
+body:has(.public-photo-page--operations) {
+  background-image:
+    linear-gradient(rgba(5, 34, 19, 0.8), rgba(5, 34, 19, 0.88)),
+    url("/assets/agritrace_tz/operations-bg.jpg");
+}
+
+body:has(.public-photo-page--insights) {
+  background-image:
+    linear-gradient(rgba(5, 34, 19, 0.8), rgba(5, 34, 19, 0.88)),
+    url("/assets/agritrace_tz/insights-bg.jpg");
+}
+
+.public-photo-page .site-header {
+  background: rgba(5, 35, 20, 0.68);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.public-photo-page .brand,
+.public-photo-page .nav-link {
+  color: #fff;
+}
+
+.public-photo-page .nav-link:hover,
+.public-photo-page .nav-link:focus-visible {
+  color: #bce7c7;
+}
+
+.public-photo-page .mobile-menu-button {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.public-photo-page .mobile-menu-button span {
+  background: #fff;
+}
+
+.public-photo-page .nav-menu.nav-open {
+  background: rgba(5, 35, 20, 0.96);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.public-photo-page .marketing-page-hero {
+  background: transparent;
+  border: 0;
+}
+
+.public-photo-page .marketing-page-hero h1,
+.public-photo-page .section-title,
+.public-photo-page .section-head h2,
+.public-photo-page .home-operations-intro h2 {
+  color: #fff;
+}
+
+.public-photo-page .marketing-page-hero p,
+.public-photo-page .section-copy,
+.public-photo-page .marketing-step p {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.public-photo-page .marketing-page-hero .eyebrow,
+.public-photo-page .home-step-label {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e0f4e4;
+}
+
+.public-photo-page .card,
+.public-photo-page .panel,
+.public-photo-page .home-workflow-card {
+  color: var(--agrifarm-ink);
+}
+
+.public-photo-page .home-page-link {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--agrifarm-ink);
+}
+
+.public-photo-page .marketing-callout {
+  color: var(--agrifarm-ink);
+}
+
+.public-photo-page .home-insights-section {
+  background: transparent;
+}
+
+.public-photo-page .site-footer {
+  background: rgba(5, 35, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.public-photo-page .footer-grid h4,
+.public-photo-page .footer-grid ul,
+.public-photo-page .footer-bottom,
+.public-photo-page .site-footer .muted {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-photo-page .footer-bottom {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 760px) {
+  body:has(.public-photo-page) {
+    background-attachment: scroll;
+  }
 }

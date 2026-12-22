@@ -1,0 +1,95 @@
+{% extends "templates/web.html" %}
+
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261222-4">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+{% endblock %}
+
+{% block page_content %}
+<div class="public-photo-page public-photo-page--features">
+{% include "templates/includes/site_header.html" %}
+<div class="marketing-page">
+    <section class="marketing-page-hero">
+        <div class="container">
+            <span class="eyebrow">AgriTrace features</span>
+            <h1>Tools for the work that keeps a farm moving.</h1>
+            <p>
+                Bring farm planning, field records, harvest, inventory, and
+                business reporting into one practical workspace.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="marketing-card-grid">
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">01</span>
+                    <h2>Plan farms and crop cycles</h2>
+                    <p>
+                        Organize farms, plots, agricultural seasons, and crop
+                        cycles so production records have a clear context.
+                    </p>
+                </article>
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">02</span>
+                    <h2>Record field operations</h2>
+                    <p>
+                        Capture agricultural activities, irrigation, soil tests,
+                        equipment use, and farm inputs as work is carried out.
+                    </p>
+                </article>
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">03</span>
+                    <h2>Coordinate farm workers</h2>
+                    <p>
+                        Assign workers to farm work and keep attendance and
+                        payroll records connected to the workflow.
+                    </p>
+                </article>
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">04</span>
+                    <h2>Track harvest and quality</h2>
+                    <p>
+                        Record harvested quantities, grades, quality
+                        inspections, and produce loss.
+                    </p>
+                </article>
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">05</span>
+                    <h2>Follow stock and inputs</h2>
+                    <p>
+                        Review agricultural input issues, inventory levels, and
+                        recorded stock movement.
+                    </p>
+                </article>
+                <article class="card marketing-card">
+                    <span class="home-feature-icon" aria-hidden="true">06</span>
+                    <h2>Review farm finances</h2>
+                    <p>
+                        Work with farm budgets, income and expense records, and
+                        reports that help explain recorded activity.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section marketing-cta-section">
+        <div class="container marketing-cta">
+            <div>
+                <span class="eyebrow">Start with your farm records</span>
+                <h2>See your farm work in one connected workspace.</h2>
+            </div>
+            <a class="button primary" href="{{ frappe.get_url('/login') }}">Farmer login</a>
+        </div>
+    </section>
+</div>
+{% include "templates/includes/site_footer.html" %}
+</div>
+{% endblock %}

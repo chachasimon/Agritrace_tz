@@ -49,7 +49,7 @@ frappe.ready(() => {
         const farms = summary.farms || [];
         const recent = summary.recent_activity || [];
 
-        setMetric('farm_count', farms.length || 0);
+        setMetric('farm_count', metrics.farm_count || 0);
         setMetric('crop_cycle_count', metrics.crop_cycle_count || 0);
         setMetric('activity_count', metrics.activity_count || 0);
         setMetric('harvest_count', metrics.harvest_count || 0);
