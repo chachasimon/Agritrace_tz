@@ -1,0 +1,14 @@
+{
+ "currency": "TZS",
+ "doctype": "Number Card",
+ "document_type": "Payment Ledger Entry",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Farm-linked Receivables (Partial)",
+ "method": "agritrace_tz.agritrace_tz.reporting_cards.receivables",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Farm-linked Receivables",
+ "show_full_number": 1,
+ "show_percentage_stats": 0,
+ "type": "Custom"
+}

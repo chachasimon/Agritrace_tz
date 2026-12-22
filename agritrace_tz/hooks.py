@@ -15,7 +15,16 @@ fixtures = [
             "Purchase Invoice Item-custom_farm_worker_assignment",
             "Purchase Invoice Item-custom_farm_worker_task_row",
             "Farm Worker Assignment-custom_farm_worker_task",
+            "Item Group-custom_agritrace_inventory_classification",
+            "Stock Entry-custom_agricultural_activity",
+            "Stock Entry-custom_farm_plot",
+            "Stock Entry-custom_farm",
+            "Stock Entry-custom_farmer",
         ]]],
+    },
+    {
+        "dt": "Client Script",
+        "filters": [["name", "in", ["Stock Entry Client Script", "Sales Order Client Script"]]],
     },
     {
         "dt": "Salary Component",
@@ -33,6 +42,8 @@ permission_query_conditions = {
     "Agricultural Activity": "agritrace_tz.agritrace_tz.permission.get_agricultural_activity_query",
     "Farm Worker": "agritrace_tz.agritrace_tz.permission.get_farm_worker_query",
     "Farm Budget": "agritrace_tz.agritrace_tz.permission.get_farm_budget_query",
+    "Farm Cost Center Mapping": "agritrace_tz.agritrace_tz.permission.get_farm_cost_center_mapping_query",
+    "Farm Budget Account Mapping": "agritrace_tz.agritrace_tz.permission.get_farm_budget_account_mapping_query",
     "Farm Expense": "agritrace_tz.agritrace_tz.permission.get_farm_expense_query",
     "Farm Income": "agritrace_tz.agritrace_tz.permission.get_farm_income_query",
     "Harvest Record": "agritrace_tz.agritrace_tz.permission.get_harvest_record_query",
@@ -73,6 +84,8 @@ has_permission = {
     "Agricultural Activity": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Worker": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Budget": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Farm Cost Center Mapping": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
+    "Farm Budget Account Mapping": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Expense": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Farm Income": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
     "Harvest Record": "agritrace_tz.agritrace_tz.permission.has_farmer_permission",
@@ -134,6 +147,12 @@ doc_events = {
     },
         "Farm Budget": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
+    },
+    "Farm Cost Center Mapping": {
+       "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
+    },
+    "Farm Budget Account Mapping": {
+       "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
     },
     "Farm Expense": {
         "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership"
@@ -205,7 +224,10 @@ doc_events = {
         "validate": "agritrace_tz.agritrace_tz.purchase_receipt.validate_purchase_receipt"
     },
     "Stock Entry": {
-        "before_validate": "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
+        "before_validate": [
+            "agritrace_tz.agritrace_tz.stock_entry.set_plot_ownership",
+            "agritrace_tz.agritrace_tz.permission.validate_document_ownership",
+        ],
         "validate": "agritrace_tz.agritrace_tz.stock_entry.validate_stock_entry"
     },
     "Purchase Invoice": {

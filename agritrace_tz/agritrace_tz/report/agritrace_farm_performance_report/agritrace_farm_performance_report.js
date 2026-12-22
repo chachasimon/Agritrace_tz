@@ -22,10 +22,32 @@ frappe.query_reports["AgriTrace Farm Performance Report"] = {
             options: "Crop"
         },
         {
+            fieldname: "crop_cycle",
+            label: __("Crop Cycle"),
+            fieldtype: "Link",
+            options: "Crop Cycle"
+        },
+        {
+            fieldname: "agricultural_season",
+            label: __("Agricultural Season"),
+            fieldtype: "Link",
+            options: "Agricultural Season"
+        },
+        {
+            fieldname: "from_date",
+            label: __("Planting Date From"),
+            fieldtype: "Date"
+        },
+        {
+            fieldname: "to_date",
+            label: __("Planting Date To"),
+            fieldtype: "Date"
+        },
+        {
             fieldname: "status",
             label: __("Status"),
             fieldtype: "Select",
-            options: "\nPlanned\nPlanted\nGrowing\nHarvest\nCompleted\nCancelled"
+            options: "\nPlanned\nPlanted\nGrowing\nHarvesting\nCompleted\nCancelled"
         }
     ]
 };

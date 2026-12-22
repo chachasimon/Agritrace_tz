@@ -5,6 +5,7 @@ from frappe.utils import flt, getdate, nowdate
 
 from agritrace_tz.agritrace_tz.worker_payroll import (
     is_legacy_per_task_work_date,
+    reject_task_invoice_settlement,
     validate_task_settlement_route,
 )
 
@@ -613,6 +614,10 @@ def recalculate_payment_entry_task_assignments(doc):
 def validate_worker_payment_journal_entry(doc, method=None):
     """Validate AgriTrace worker-payment allocations."""
 
+    reject_task_invoice_settlement(
+        row.reference_name for row in (doc.get("accounts") or [])
+        if row.reference_type == "Purchase Invoice"
+    )
     allocations = doc.get("custom_farm_worker_payment_allocations") or []
 
     # Leave ordinary Journal Entries unaffected.

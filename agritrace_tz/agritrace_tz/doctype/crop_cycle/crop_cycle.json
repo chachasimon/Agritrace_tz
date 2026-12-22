@@ -13,6 +13,8 @@
   "farm",
   "column_break_zkzc",
   "plot",
+  "cultivated_area",
+  "cultivated_area_unit",
   "crop",
   "agricultural_season",
   "harvesting_section",
@@ -63,6 +65,19 @@
    "label": "Plot",
    "options": "Farm Plot",
    "reqd": 1
+  },
+  {
+   "description": "Measured area cultivated for this Crop Cycle; do not assume the entire Plot was cultivated.",
+   "fieldname": "cultivated_area",
+   "fieldtype": "Float",
+   "label": "Measured Cultivated Area",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cultivated_area_unit",
+   "fieldtype": "Select",
+   "label": "Cultivated Area Unit",
+   "options": "\nAcre\nHectare"
   },
   {
    "fieldname": "crop",

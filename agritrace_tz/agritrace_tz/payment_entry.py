@@ -1,10 +1,16 @@
 import frappe
 from frappe import _
 
+from agritrace_tz.agritrace_tz.worker_payroll import reject_task_invoice_settlement
+
 
 def validate_farmer_payment_entry(doc, method=None):
     """Route Farmer Payment Entries to the legacy-worker or procurement validator."""
 
+    reject_task_invoice_settlement(
+        row.reference_name for row in (doc.get("references") or [])
+        if row.reference_doctype == "Purchase Invoice"
+    )
     user = frappe.session.user
     roles = frappe.get_roles(user)
 

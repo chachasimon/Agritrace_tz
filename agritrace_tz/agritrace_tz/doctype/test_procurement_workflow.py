@@ -10,12 +10,39 @@ from agritrace_tz.agritrace_tz.purchase_invoice import (
     validate_purchase_invoice,
 )
 from agritrace_tz.agritrace_tz.payment_entry import (
+    validate_farmer_payment_entry,
     validate_farmer_supplier_payment,
 )
+from agritrace_tz.agritrace_tz.farm_worker_payment import validate_worker_payment_journal_entry
 from agritrace_tz.agritrace_tz.permission import get_payment_entry_query
 
 
 class TestProcurementWorkflow(UnitTestCase):
+    def test_legacy_task_invoice_cannot_be_settled_by_payment_entry(self):
+        doc = frappe._dict(references=[
+            frappe._dict(reference_doctype="Purchase Invoice", reference_name="PINV-1")
+        ])
+        with patch.object(frappe.db, "get_value", return_value="ASSIGNMENT-1"), self.assertRaisesRegex(
+            frappe.ValidationError, "settlement is disabled"
+        ):
+            validate_farmer_payment_entry(doc)
+
+    def test_legacy_task_invoice_cannot_be_settled_by_journal_entry(self):
+        doc = frappe._dict(accounts=[
+            frappe._dict(reference_type="Purchase Invoice", reference_name="PINV-1")
+        ])
+        with patch.object(frappe.db, "get_value", return_value="ASSIGNMENT-1"), self.assertRaisesRegex(
+            frappe.ValidationError, "settlement is disabled"
+        ):
+            validate_worker_payment_journal_entry(doc)
+
+    def test_ordinary_journal_entry_remains_allowed(self):
+        doc = frappe._dict(accounts=[
+            frappe._dict(reference_type="Purchase Invoice", reference_name="PINV-1")
+        ])
+        with patch.object(frappe.db, "get_value", return_value=None):
+            validate_worker_payment_journal_entry(doc)
+
     def test_new_fixed_wage_worker_invoice_is_rejected(self):
         doc = frappe._dict(
             custom_farm_worker="Worker-1",

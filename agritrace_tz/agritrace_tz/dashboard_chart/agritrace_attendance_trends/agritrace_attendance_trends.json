@@ -1,0 +1,20 @@
+{
+ "chart_name": "AgriTrace Attendance Trends",
+ "chart_type": "Custom",
+ "doctype": "Dashboard Chart",
+ "empty_state_message": "No submitted attendance records for this period.",
+ "filters_json": "{}",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Attendance Trends",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"}
+ ],
+ "source": "AgriTrace Attendance Trends",
+ "time_interval": "Monthly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Line"
+}

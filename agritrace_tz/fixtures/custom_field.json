@@ -121,5 +121,63 @@
   "label": "Farm Worker Tasks",
   "name": "Farm Worker Assignment-custom_farm_worker_task",
   "options": "Farm Worker Task"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Group",
+  "fieldname": "custom_agritrace_inventory_classification",
+  "fieldtype": "Select",
+  "insert_after": "item_group_name",
+  "label": "AgriTrace Inventory Classification",
+  "name": "Item Group-custom_agritrace_inventory_classification",
+  "options": "\nAgricultural Input\nHarvested Produce\nOther",
+  "description": "Applies only to items in this exact group, not child groups. Historical reports use the current classification."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Stock Entry",
+  "fieldname": "custom_agricultural_activity",
+  "fieldtype": "Link",
+  "hidden": 1,
+  "insert_after": "company",
+  "label": "Agricultural Activity",
+  "name": "Stock Entry-custom_agricultural_activity",
+  "options": "Agricultural Activity"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Stock Entry",
+  "fieldname": "custom_farm_plot",
+  "fieldtype": "Link",
+  "insert_after": "custom_agricultural_activity",
+  "label": "Farm plot",
+  "name": "Stock Entry-custom_farm_plot",
+  "options": "Farm Plot",
+  "reqd": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Stock Entry",
+  "fetch_from": "custom_farm_plot.farm",
+  "fieldname": "custom_farm",
+  "fieldtype": "Link",
+  "insert_after": "custom_farm_plot",
+  "label": "Farm",
+  "name": "Stock Entry-custom_farm",
+  "options": "Farm",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Stock Entry",
+  "fetch_from": "custom_farm_plot.farmer",
+  "fieldname": "custom_farmer",
+  "fieldtype": "Link",
+  "insert_after": "custom_farm",
+  "label": "Farmer",
+  "name": "Stock Entry-custom_farmer",
+  "options": "Farmer",
+  "read_only": 1,
+  "reqd": 1
  }
 ]

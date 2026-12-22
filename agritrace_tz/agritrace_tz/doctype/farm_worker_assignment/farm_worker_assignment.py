@@ -178,7 +178,7 @@ class FarmWorkerAssignment(Document):
             ]
             if new_tasks:
                 frappe.throw(
-                    "New Per Task work is retired. Existing task rows can still be settled."
+                    "New Per Task work is retired. Farm workers are paid through HRMS Payroll."
                 )
 
             protected_task_fields = (

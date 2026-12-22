@@ -2,6 +2,12 @@
 // For license information, please see license.txt
 
 frappe.query_reports["Farm Worker Payment Register"] = {
+    formatter(value, row, column, data, default_formatter) {
+        if (column.fieldtype === "Currency" && data && !data.currency) {
+            return value == null ? "" : frappe.format(value, {fieldtype: "Float"});
+        }
+        return default_formatter(value, row, column, data);
+    },
     filters: [
         {
             fieldname: "farmer",
@@ -41,7 +47,7 @@ frappe.query_reports["Farm Worker Payment Register"] = {
             fieldname: "status",
             label: __("Settlement Status"),
             fieldtype: "Select",
-            options: "\nPaid\nPartially Paid\nUnpaid\nDraft Invoice\nWithheld\nPossible duplicate - excluded from totals"
+            options: "\nPaid\nPartially Paid\nUnpaid\nDraft Invoice\nWithheld\nPayment allocation unknown\nCurrency unverified\nPossible duplicate - excluded from totals"
         }
     ]
 };

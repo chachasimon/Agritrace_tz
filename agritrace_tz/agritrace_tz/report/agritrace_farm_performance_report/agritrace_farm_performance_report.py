@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
-from frappe.utils import date_diff, today
+from frappe.utils import date_diff, getdate, today
+
+from agritrace_tz.agritrace_tz.reporting_permissions import restrict_manager_farm
 
 
 def execute(filters=None):
@@ -90,11 +92,24 @@ def get_columns():
 
 
 def get_data(filters):
+    restrict_manager_farm(filters)
+    if filters.get("from_date") and filters.get("to_date"):
+        if getdate(filters.from_date) > getdate(filters.to_date):
+            frappe.throw(_("Planting Date From cannot be after Planting Date To."))
+
     conditions = {}
 
-    for field in ["farmer", "farm", "crop", "status"]:
+    for field in ["farmer", "farm", "crop", "status", "agricultural_season"]:
         if filters.get(field):
             conditions[field] = filters.get(field)
+    if filters.get("crop_cycle"):
+        conditions["name"] = filters.crop_cycle
+    if filters.get("from_date") and filters.get("to_date"):
+        conditions["planting_date"] = ["between", [filters.from_date, filters.to_date]]
+    elif filters.get("from_date"):
+        conditions["planting_date"] = [">=", filters.from_date]
+    elif filters.get("to_date"):
+        conditions["planting_date"] = ["<=", filters.to_date]
 
     records = frappe.get_list(
         "Crop Cycle",
@@ -111,7 +126,8 @@ def get_data(filters):
             "actual_harvest_date",
             "status"
         ],
-        order_by="planting_date desc"
+        order_by="planting_date desc",
+        limit_page_length=0,
     )
 
     data = []

@@ -1,0 +1,16 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "doctype": "Report",
+ "filters": [],
+ "is_standard": "Yes",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Harvest Invoice Trace",
+ "ref_doctype": "Harvest Record",
+ "report_name": "AgriTrace Harvest Invoice Trace",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"}
+ ]
+}

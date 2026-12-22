@@ -81,13 +81,22 @@ class TestWorkerPayrollRoutes(UnitTestCase):
 
         validate_farm_worker_employee_link(worker)
 
-    def test_task_settlement_route_only_allows_pre_retirement_assignment(self):
+    def test_all_payroll_frequencies_require_legacy_balance_reconciliation(self):
+        previous = frappe._dict(payment_type="Per Task")
+        for frequency in ("Daily", "Weekly", "Monthly"):
+            worker = frappe._dict(
+                name="Worker-1", payment_type=frequency, custom_employee="EMP-1",
+                get_doc_before_save=lambda: previous,
+            )
+            with patch(
+                "agritrace_tz.agritrace_tz.worker_payroll.validate_legacy_task_settlements"
+            ) as validate:
+                validate_farm_worker_employee_link(worker)
+                validate.assert_called_once_with("Worker-1")
+
+    def test_task_settlement_route_rejects_pre_retirement_assignment(self):
         assignment = frappe._dict(name="ASSIGNMENT-OLD", worker="Worker 1")
-        with patch.object(
-            frappe.db,
-            "get_value",
-            side_effect=["Per Task", "2026-12-15 12:00:00"],
-        ):
+        with self.assertRaisesRegex(frappe.ValidationError, "settlement is disabled"):
             validate_task_settlement_route(assignment)
 
         self.assertEqual(str(PER_TASK_RETIREMENT_DATE), "2026-12-16")
@@ -387,12 +396,8 @@ class TestWorkerPayrollRoutes(UnitTestCase):
         ):
             validate_task_settlement_route(assignment)
 
-    def test_per_task_worker_can_use_task_settlement(self):
+    def test_per_task_worker_cannot_use_task_settlement(self):
         assignment = frappe._dict(worker="Worker 1")
 
-        with patch.object(
-            frappe.db,
-            "get_value",
-            side_effect=["Per Task", "2026-12-15 12:00:00"],
-        ):
+        with self.assertRaisesRegex(frappe.ValidationError, "settlement is disabled"):
             validate_task_settlement_route(assignment)

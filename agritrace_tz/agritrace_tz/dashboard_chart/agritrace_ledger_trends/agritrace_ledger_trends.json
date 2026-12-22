@@ -1,0 +1,20 @@
+{
+ "chart_name": "AgriTrace Ledger Trends",
+ "chart_type": "Custom",
+ "doctype": "Dashboard Chart",
+ "empty_state_message": "No accessible income or expense ledger entries for this period.",
+ "filters_json": "{}",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Ledger Trends",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"}
+ ],
+ "source": "AgriTrace Ledger Trends",
+ "time_interval": "Monthly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar"
+}

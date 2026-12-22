@@ -30,8 +30,7 @@ def validate_farm_worker_employee_link(doc, method=None):
     if doc.payment_type == "Per Task" and doc.custom_employee:
         frappe.throw(
             "Per Task Farm Workers are non-employees and cannot be linked "
-            "to an HRMS Employee. Use the Farm Worker Assignment settlement "
-            "workflow for their task payments."
+            "to an HRMS Employee. Convert the worker to Daily, Weekly, or Monthly payroll."
         )
     if doc.payment_type in {"Daily", "Weekly", "Monthly"} and not doc.custom_employee:
         frappe.throw(
@@ -43,7 +42,7 @@ def validate_farm_worker_employee_link(doc, method=None):
     if (
         previous
         and previous.payment_type == "Per Task"
-        and doc.payment_type == "Daily"
+        and doc.payment_type in {"Daily", "Weekly", "Monthly"}
     ):
         validate_legacy_task_settlements(doc.name)
 
@@ -101,7 +100,7 @@ def validate_legacy_task_settlements(worker_name):
         if draft_invoice:
             frappe.throw(
                 _(
-                    "Resolve draft task invoice {0} before changing this worker from Per Task to Daily."
+                    "Resolve draft task invoice {0} before changing this worker to payroll."
                 ).format(draft_invoice[0].name)
             )
 
@@ -113,7 +112,7 @@ def validate_legacy_task_settlements(worker_name):
             if amount_due > 0.005:
                 frappe.throw(
                     _(
-                        "Complete the existing Per Task settlement for Assignment {0}, task {1}, before changing this worker to Daily."
+                        "Reconcile the legacy balance for Assignment {0}, task {1}, before changing this worker to payroll."
                     ).format(assignment_name, task.name)
                 )
 
@@ -132,8 +131,7 @@ def validate_employee_payroll_route(doc, method=None):
     if worker and worker.payment_type == "Per Task":
         frappe.throw(
             f"Employee {doc.employee} is linked to Per Task Farm Worker "
-            f"{worker.name}. Per-task earnings must use the Farm Worker "
-            "Assignment settlement workflow, not HRMS payroll."
+            f"{worker.name}. Convert the worker to Daily, Weekly, or Monthly payroll."
         )
 
     if worker and worker.payment_type in {"Weekly", "Monthly", "Daily"}:
@@ -309,28 +307,13 @@ def validate_fixed_worker_invoice_route(worker):
 
 
 def validate_task_settlement_route(assignment):
-    payment_type = frappe.db.get_value(
-        "Farm Worker",
-        assignment.worker,
-        "payment_type",
-    )
-    if payment_type != "Per Task":
-        frappe.throw(
-            "Farm Worker Assignment settlement is only for Per Task workers. "
-            "Fixed-wage workers must be paid through HRMS payroll."
-        )
-    assignment_creation = frappe.db.get_value(
-        "Farm Worker Assignment", assignment.name, "creation"
-    )
-    if (
-        not assignment_creation
-        or getdate(assignment_creation) >= PER_TASK_RETIREMENT_DATE
-    ):
-        frappe.throw(
-            _("Per Task settlement is available only for legacy Assignments created before {0}.").format(
-                PER_TASK_RETIREMENT_DATE
-            )
-        )
+    frappe.throw(_("Per Task settlement is disabled. Farm workers are paid through HRMS Payroll."))
+
+
+def reject_task_invoice_settlement(invoice_names):
+    for invoice in set(invoice_names):
+        if invoice and frappe.db.get_value("Purchase Invoice", invoice, "custom_farm_worker_assignment"):
+            frappe.throw(_("Per Task settlement is disabled. Farm workers are paid through HRMS Payroll."))
 
 
 def validate_daily_worker_salary_slip(doc, worker):

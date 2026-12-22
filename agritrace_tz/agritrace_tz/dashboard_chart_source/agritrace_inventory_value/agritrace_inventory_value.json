@@ -1,0 +1,7 @@
+{
+ "doctype": "Dashboard Chart Source",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Inventory Value",
+ "source_name": "AgriTrace Inventory Value",
+ "timeseries": 0
+}

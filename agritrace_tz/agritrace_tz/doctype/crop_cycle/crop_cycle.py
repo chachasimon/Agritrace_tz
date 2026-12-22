@@ -1,5 +1,7 @@
+import math
+
 import frappe
-from frappe.utils import getdate
+from frappe.utils import flt, getdate
 from frappe.model.document import Document
 
 
@@ -12,6 +14,17 @@ class CropCycle(Document):
         self.validate_crop()
         self.validate_season()
         self.validate_dates()
+        self.validate_cultivated_area()
+
+    def validate_cultivated_area(self):
+        area = flt(self.get("cultivated_area"))
+        unit = self.get("cultivated_area_unit")
+        if not math.isfinite(area) or area < 0:
+            frappe.throw("Measured Cultivated Area must be a non-negative finite number.")
+        if bool(area) != bool(unit):
+            frappe.throw("Enter both a positive Measured Cultivated Area and its unit, or leave both blank.")
+        if unit and unit not in {"Acre", "Hectare"}:
+            frappe.throw("Cultivated Area Unit must be Acre or Hectare.")
 
     def validate_farmer(self):
         if not frappe.db.exists("Farmer", self.farmer):

@@ -1,0 +1,17 @@
+{
+ "chart_name": "AgriTrace Expense Distribution",
+ "chart_type": "Custom",
+ "doctype": "Dashboard Chart",
+ "empty_state_message": "No accessible expense ledger entries for this period.",
+ "filters_json": "{}",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Expense Distribution",
+ "roles": [{"role": "System Manager"}, {"role": "AgriTrace Manager"}],
+ "source": "AgriTrace Reporting Charts",
+ "time_interval": "Monthly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar"
+}

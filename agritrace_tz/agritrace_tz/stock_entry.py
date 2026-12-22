@@ -1,6 +1,24 @@
 import frappe
 
 
+def set_plot_ownership(doc, method=None):
+    if not doc.get("custom_farm_plot"):
+        return
+
+    plot = frappe.db.get_value(
+        "Farm Plot", doc.custom_farm_plot, ["farm", "farmer"], as_dict=True
+    )
+    if not plot:
+        frappe.throw("The selected Farm Plot does not exist.")
+    if not plot.farm or not plot.farmer:
+        frappe.throw("The selected Farm Plot must have a Farm and Farmer.")
+    if frappe.db.get_value("Farm", plot.farm, "farmer") != plot.farmer:
+        frappe.throw("The selected Farm Plot's Farmer does not match its Farm.")
+
+    doc.custom_farm = plot.farm
+    doc.custom_farmer = plot.farmer
+
+
 def validate_stock_entry(doc, method=None):
 
     # Farmer is required

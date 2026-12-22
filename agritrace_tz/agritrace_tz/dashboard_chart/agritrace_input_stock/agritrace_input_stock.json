@@ -1,0 +1,20 @@
+{
+ "chart_name": "AgriTrace Input Stock",
+ "chart_type": "Custom",
+ "doctype": "Dashboard Chart",
+ "empty_state_message": "No stock in Item Groups classified as Agricultural Input.",
+ "filters_json": "{}",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Input Stock",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"}
+ ],
+ "source": "AgriTrace Input Stock",
+ "time_interval": "Monthly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar"
+}

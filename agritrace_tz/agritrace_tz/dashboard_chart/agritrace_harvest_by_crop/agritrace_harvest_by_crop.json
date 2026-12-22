@@ -1,0 +1,21 @@
+{
+ "chart_name": "AgriTrace Harvest by Crop",
+ "chart_type": "Custom",
+ "doctype": "Dashboard Chart",
+ "empty_state_message": "No submitted harvests for this period.",
+ "filters_json": "{}",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Harvest by Crop",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"},
+  {"role": "Farmer"}
+ ],
+ "source": "AgriTrace Harvest by Crop",
+ "time_interval": "Monthly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar"
+}

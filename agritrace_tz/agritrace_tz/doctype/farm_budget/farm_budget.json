@@ -9,6 +9,7 @@
  "field_order": [
   "assigment_section",
   "budget_name",
+  "company",
   "farm",
   "farmer",
   "agriculture_season",
@@ -24,6 +25,13 @@
   "total_planned_income"
  ],
  "fields": [
+  {
+   "description": "Company whose currency and ledger apply to this budget. Required for accounting attribution; existing budgets remain unset until confirmed.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Accounting Company",
+   "options": "Company"
+  },
   {
    "fieldname": "assigment_section",
    "fieldtype": "Section Break",

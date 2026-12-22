@@ -1,0 +1,16 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "doctype": "Report",
+ "filters": [],
+ "is_standard": "Yes",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Worker Attendance",
+ "ref_doctype": "Attendance",
+ "report_name": "AgriTrace Worker Attendance",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "AgriTrace Manager"}
+ ]
+}

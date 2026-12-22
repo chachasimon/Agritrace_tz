@@ -1,0 +1,7 @@
+{
+ "doctype": "Dashboard Chart Source",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Harvest by Crop",
+ "source_name": "AgriTrace Harvest by Crop",
+ "timeseries": 0
+}

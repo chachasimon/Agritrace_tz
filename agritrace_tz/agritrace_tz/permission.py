@@ -343,6 +343,14 @@ def get_farm_budget_query(user=None):
     return get_farmer_permission_query("Farm Budget", user)
 
 
+def get_farm_cost_center_mapping_query(user=None):
+    return get_farmer_permission_query("Farm Cost Center Mapping", user)
+
+
+def get_farm_budget_account_mapping_query(user=None):
+    return get_farmer_permission_query("Farm Budget Account Mapping", user)
+
+
 def get_farm_expense_query(user=None):
     return get_farmer_permission_query("Farm Expense", user)
 

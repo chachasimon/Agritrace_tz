@@ -1,0 +1,403 @@
+{
+ "charts": [
+  {
+   "chart_name": "AgriTrace Harvest by Crop",
+   "label": "Harvest by Crop"
+  },
+  {
+   "chart_name": "AgriTrace Harvest Production Trends",
+   "label": "Harvest Production Trends"
+  },
+  {
+   "chart_name": "AgriTrace Harvest Grade Distribution",
+   "label": "Harvest Grade Distribution"
+  },
+  {
+   "chart_name": "AgriTrace Attendance Trends",
+   "label": "Attendance Trends"
+  },
+  {
+   "chart_name": "AgriTrace Ledger Trends",
+   "label": "Monthly Ledger Income and Expenses"
+  },
+  {
+   "chart_name": "AgriTrace Inventory Value",
+   "label": "Inventory Value by Farm"
+  },
+  {
+   "chart_name": "AgriTrace Input Stock",
+   "label": "Classified Agricultural Input Stock"
+  },
+  {
+   "chart_name": "AgriTrace Budget Utilization Chart",
+   "label": "Mapped Budget Utilization (Partial)"
+  },
+  {
+   "chart_name": "AgriTrace Worker Payments",
+   "label": "Worker Amounts Owed (Known Currency)"
+  },
+  {
+   "chart_name": "AgriTrace Input Issuance Trends",
+   "label": "Recorded Input Issuance Trends"
+  },
+  {
+   "chart_name": "AgriTrace Farm Productivity Comparison",
+   "label": "Farm Productivity (One Crop and Unit)"
+  },
+  {
+   "chart_name": "AgriTrace Crop Cycle Performance",
+   "label": "Crop Cycle Yield (One Crop and Unit)"
+  },
+  {
+   "chart_name": "AgriTrace Monthly Sales Revenue",
+   "label": "Monthly Farm-linked Sales (Partial)"
+  },
+  {
+   "chart_name": "AgriTrace Expense Distribution",
+   "label": "Ledger Expense by Account (Partial)"
+  },
+  {
+   "chart_name": "AgriTrace Farm Profitability Chart",
+   "label": "Mapped Farm Surplus (Partial)"
+  },
+  {
+   "chart_name": "AgriTrace Outstanding Worker Payments",
+   "label": "Known Outstanding Payroll"
+  },
+  {
+   "chart_name": "AgriTrace Low Stock Indicators",
+   "label": "Current Low Stock Indicators"
+  },
+  {
+   "chart_name": "AgriTrace Worker Costs by Farm",
+   "label": "Mapped Payroll Accrual by Farm (Partial)"
+  }
+ ],
+ "content": "[{\"id\": \"farmers01\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Registered Farmers\", \"col\": 4}}, {\"id\": \"farms0001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Farms\", \"col\": 4}}, {\"id\": \"cycles001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Crop Cycles\", \"col\": 4}}, {\"id\": \"newkpi000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Harvested Production (Year to Date)\", \"col\": 4}}, {\"id\": \"newkpi001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Farm-linked Sales Revenue (Partial, Year to Date)\", \"col\": 4}}, {\"id\": \"newkpi002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Mapped Farm Expenses (Partial, Year to Date)\", \"col\": 4}}, {\"id\": \"newkpi003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Farm-linked Receivables (Partial)\", \"col\": 4}}, {\"id\": \"newkpi004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Farm-linked Payables (Partial)\", \"col\": 4}}, {\"id\": \"harvest01\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Harvest by Crop\", \"col\": 12}}, {\"id\": \"trends001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Harvest Production Trends\", \"col\": 6}}, {\"id\": \"grades001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Harvest Grade Distribution\", \"col\": 6}}, {\"id\": \"attend001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Attendance Trends\", \"col\": 12}}, {\"id\": \"ledger001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Monthly Ledger Income and Expenses\", \"col\": 12}}, {\"id\": \"stockv001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Inventory Value by Farm\", \"col\": 12}}, {\"id\": \"input0001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Classified Agricultural Input Stock\", \"col\": 12}}, {\"id\": \"budget001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Mapped Budget Utilization (Partial)\", \"col\": 12}}, {\"id\": \"wages0001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Worker Amounts Owed (Known Currency)\", \"col\": 12}}, {\"id\": \"issues001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Recorded Input Issuance Trends\", \"col\": 12}}, {\"id\": \"reportchart00\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Farm Productivity (One Crop and Unit)\", \"col\": 6}}, {\"id\": \"reportchart01\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Crop Cycle Yield (One Crop and Unit)\", \"col\": 6}}, {\"id\": \"reportchart02\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Monthly Farm-linked Sales (Partial)\", \"col\": 6}}, {\"id\": \"reportchart03\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ledger Expense by Account (Partial)\", \"col\": 6}}, {\"id\": \"reportchart04\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Mapped Farm Surplus (Partial)\", \"col\": 6}}, {\"id\": \"reportchart05\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Known Outstanding Payroll\", \"col\": 6}}, {\"id\": \"reportchart06\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Current Low Stock Indicators\", \"col\": 6}}, {\"id\": \"reportchart07\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Mapped Payroll Accrual by Farm (Partial)\", \"col\": 6}}, {\"id\": \"reports01\", \"type\": \"card\", \"data\": {\"card_name\": \"AgriTrace Reports\", \"col\": 12}}]",
+ "creation": "2026-12-21 14:57:54.324433",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "chart",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "AgriTrace Reports",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "AgriTrace Reports",
+   "link_count": 25,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Performance",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Performance Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Crop Production",
+   "link_count": 0,
+   "link_to": "AgriTrace Crop Production Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Harvest Analysis",
+   "link_count": 0,
+   "link_to": "AgriTrace Harvest Analysis",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Crop Yield",
+   "link_count": 0,
+   "link_to": "AgriTrace Crop Yield",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Harvest Invoice Trace",
+   "link_count": 0,
+   "link_to": "AgriTrace Harvest Invoice Trace",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Invoice Ledger Summary",
+   "link_count": 0,
+   "link_to": "AgriTrace Invoice Ledger Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Ledger Allocation",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Ledger Allocation",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget Utilization",
+   "link_count": 0,
+   "link_to": "AgriTrace Budget Utilization",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Cost Center Mappings",
+   "link_count": 0,
+   "link_to": "Farm Cost Center Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Account Mappings",
+   "link_count": 0,
+   "link_to": "Farm Budget Account Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Inventory Valuation",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Inventory Valuation",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Stock Movement",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Stock Movement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Recorded Input Consumption",
+   "link_count": 0,
+   "link_to": "AgriTrace Input Consumption",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Assignments",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Assignments",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Attendance",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Attendance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Payment Summary",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Payment Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Worker Payment Register",
+   "link_count": 0,
+   "link_to": "Farm Worker Payment Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Profitability (Partial)",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Profitability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Low Stock",
+   "link_count": 0,
+   "link_to": "AgriTrace Low Stock",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Receivables",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Receivables",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Payables",
+   "link_count": 0,
+   "link_to": "AgriTrace Farm Payables",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Procurement Expenditure",
+   "link_count": 0,
+   "link_to": "AgriTrace Procurement Expenditure",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Payroll Detail",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Payroll Detail",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Costs by Farm (Partial)",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Costs by Farm",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Costs by Activity (Allocation Unknown)",
+   "link_count": 0,
+   "link_to": "AgriTrace Worker Costs by Activity",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-21 17:47:25.338666",
+ "modified_by": "Administrator",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Reports",
+ "number_cards": [
+  {
+   "label": "Registered Farmers",
+   "number_card_name": "AgriTrace Registered Farmers"
+  },
+  {
+   "label": "Active Farms",
+   "number_card_name": "AgriTrace Active Farms"
+  },
+  {
+   "label": "Active Crop Cycles",
+   "number_card_name": "AgriTrace Active Crop Cycles"
+  },
+  {
+   "label": "Harvested Production (Year to Date)",
+   "number_card_name": "AgriTrace Harvested Production"
+  },
+  {
+   "label": "Farm-linked Sales Revenue (Partial, Year to Date)",
+   "number_card_name": "AgriTrace Farm-linked Sales Revenue"
+  },
+  {
+   "label": "Mapped Farm Expenses (Partial, Year to Date)",
+   "number_card_name": "AgriTrace Mapped Farm Expenses"
+  },
+  {
+   "label": "Farm-linked Receivables (Partial)",
+   "number_card_name": "AgriTrace Farm-linked Receivables"
+  },
+  {
+   "label": "Farm-linked Payables (Partial)",
+   "number_card_name": "AgriTrace Farm-linked Payables"
+  }
+ ],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "AgriTrace Manager"
+  },
+  {
+   "role": "Farmer"
+  }
+ ],
+ "sequence_id": 0.0,
+ "shortcuts": [],
+ "standard": 1,
+ "title": "AgriTrace Reports",
+ "type": "Workspace"
+}

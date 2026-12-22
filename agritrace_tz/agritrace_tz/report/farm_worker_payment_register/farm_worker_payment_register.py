@@ -10,68 +10,62 @@ from frappe.utils import flt, getdate
 from agritrace_tz.agritrace_tz.worker_payroll import (
     PER_TASK_RETIREMENT_DATE,
 )
+from agritrace_tz.agritrace_tz.reporting_permissions import restrict_manager_farm
 
 
-def execute(filters=None):
+def execute(filters=None, payroll_only=False):
     filters = frappe._dict(filters or {})
+    restrict_manager_farm(filters)
+    if filters.get("from_date") and filters.get("to_date"):
+        if getdate(filters.from_date) > getdate(filters.to_date):
+            frappe.throw(_("From Date cannot be after To Date."))
     farmer_scope = get_farmer_scope(filters)
-    rows = get_data(filters, farmer_scope)
-    currency = frappe.db.get_value(
-        "Company",
-        frappe.defaults.get_global_default("company"),
-        "default_currency",
-    )
+    if payroll_only and filters.get("payment_type") not in (None, "", "Daily", "Weekly", "Monthly"):
+        frappe.throw(_("Select Daily, Weekly, or Monthly payroll."))
+    rows = get_data(filters, farmer_scope, payroll_only=payroll_only)
     for row in rows:
-        row["currency"] = currency
+        row["currency_label"] = row.get("currency") or _("Unknown")
 
     counted_rows = [row for row in rows if row.get("amount_owed") is not None]
-    totals = {
-        "gross": sum(flt(row.get("gross_amount")) for row in counted_rows),
-        "deductions": sum(flt(row.get("deductions")) for row in counted_rows),
-        "owed": sum(flt(row.get("amount_owed")) for row in counted_rows),
-        "paid": sum(flt(row.get("amount_paid")) for row in counted_rows),
-        "balance": sum(flt(row.get("outstanding")) for row in counted_rows),
-    }
+    has_unknown_currency = any(not row.get("currency") for row in counted_rows)
+    report_summary = []
+    has_unknown_payments = False
+    for currency in sorted({row["currency"] for row in counted_rows if row.get("currency")}):
+        group = [row for row in counted_rows if row.get("currency") == currency]
+        unknown = any(row.get("amount_paid") is None or row.get("outstanding") is None for row in group)
+        has_unknown_payments |= unknown
+        totals = (
+            (_("Gross Labour Cost"), sum(flt(row.get("gross_amount")) for row in group), "Blue"),
+            (_("Payroll Deductions"), sum(flt(row.get("deductions")) for row in group), "Orange"),
+            (_("Total Owed"), sum(flt(row.get("amount_owed")) for row in group), "Blue"),
+            (_("Known Paid (Incomplete)") if unknown else _("Total Paid"), sum(flt(row.get("amount_paid")) for row in group), "Green"),
+            (_("Known Outstanding (Incomplete)") if unknown else _("Outstanding"), sum(flt(row.get("outstanding")) for row in group), "Orange"),
+        )
+        report_summary.extend({
+            "label": f"{label} ({currency}{', ' + _('known currency only') if has_unknown_currency else ''})",
+            "value": value,
+            "datatype": "Currency",
+            "currency": currency,
+            "indicator": indicator,
+        } for label, value, indicator in totals)
 
-    report_summary = [
-        {
-            "label": _("Gross Labour Cost"),
-            "value": totals["gross"],
-            "datatype": "Currency",
-            "currency": currency,
-            "indicator": "Blue",
-        },
-        {
-            "label": _("Payroll Deductions"),
-            "value": totals["deductions"],
-            "datatype": "Currency",
-            "currency": currency,
-            "indicator": "Orange",
-        },
-        {
-            "label": _("Total Owed"),
-            "value": totals["owed"],
-            "datatype": "Currency",
-            "currency": currency,
-            "indicator": "Blue",
-        },
-        {
-            "label": _("Total Paid"),
-            "value": totals["paid"],
-            "datatype": "Currency",
-            "currency": currency,
-            "indicator": "Green",
-        },
-        {
-            "label": _("Outstanding"),
-            "value": totals["balance"],
-            "datatype": "Currency",
-            "currency": currency,
-            "indicator": "Orange",
-        },
-    ]
-
-    return get_columns(), rows, None, None, report_summary
+    message = _(
+        "Salary Slip Farm reflects the worker's current Farm, not necessarily the "
+        "historical work location. Salary periods overlapping the date range are "
+        "included in full. Totals are separated by source Company currency."
+    )
+    if has_unknown_payments:
+        message += " " + _(
+            "Some worker payments cannot be attributed to individual records. "
+            "Their paid and outstanding amounts are unknown and excluded from the "
+            "incomplete paid and outstanding totals."
+        )
+    if has_unknown_currency and not payroll_only:
+        message += " " + _(
+            "Rows with unknown currency, including legacy task wages, are excluded "
+            "from currency totals; their payment and outstanding amounts may be unknown."
+        )
+    return get_columns(), rows, message, None, report_summary
 
 
 def get_columns():
@@ -164,6 +158,19 @@ def get_columns():
             "fieldname": "task_row",
             "fieldtype": "Data",
             "width": 110,
+        },
+        {
+            "label": _("Company"),
+            "fieldname": "source_company",
+            "fieldtype": "Link",
+            "options": "Company",
+            "width": 140,
+        },
+        {
+            "label": _("Amount Currency"),
+            "fieldname": "currency_label",
+            "fieldtype": "Data",
+            "width": 120,
         },
         {
             "label": _("Gross Amount"),
@@ -277,21 +284,23 @@ def get_farmer_scope(filters):
     return farmer
 
 
-def get_data(filters, farmer_scope=None):
+def get_data(filters, farmer_scope=None, payroll_only=False):
     rows = []
-    task_rows = get_task_rows(filters, farmer_scope)
-    if task_rows:
-        rows.extend(add_task_payment_details(task_rows))
+    if not payroll_only:
+        task_rows = get_task_rows(filters, farmer_scope)
+        if task_rows:
+            rows.extend(add_task_payment_details(task_rows))
 
     salary_rows = get_salary_slip_rows(filters, farmer_scope)
     if salary_rows:
         rows.extend(add_salary_payment_details(salary_rows))
 
-    monthly_invoice_rows = get_monthly_invoice_rows(filters, farmer_scope)
-    if monthly_invoice_rows:
-        rows.extend(
-            add_monthly_invoice_details(monthly_invoice_rows, salary_rows)
-        )
+    if not payroll_only:
+        monthly_invoice_rows = get_monthly_invoice_rows(filters, farmer_scope)
+        if monthly_invoice_rows:
+            rows.extend(
+                add_monthly_invoice_details(monthly_invoice_rows, salary_rows)
+            )
 
     if filters.get("status"):
         rows = [
@@ -420,7 +429,6 @@ def add_task_payment_details(task_rows):
         SELECT
             allocation.farm_worker_assignment AS assignment,
             allocation.task_row_name AS task_row,
-            SUM(allocation.allocated_amount) AS amount_paid,
             GROUP_CONCAT(DISTINCT journal.name ORDER BY journal.name) AS payment_refs
         FROM `tabFarm Worker Payment Allocation` allocation
         INNER JOIN `tabJournal Entry` journal
@@ -437,7 +445,6 @@ def add_task_payment_details(task_rows):
     )
     paid_by_task = {
         (row.assignment, row.task_row): {
-            "amount": flt(row.amount_paid),
             "references": row.payment_refs or "",
         }
         for row in journal_rows
@@ -445,14 +452,11 @@ def add_task_payment_details(task_rows):
 
     invoice_rows = frappe.db.sql(
         f"""
-        SELECT
+        SELECT DISTINCT
             item.custom_farm_worker_assignment AS assignment,
             item.custom_farm_worker_task_row AS task_row,
             invoice.name AS invoice,
-            invoice.docstatus,
-            invoice.base_grand_total AS invoice_total,
-            invoice.outstanding_amount * invoice.conversion_rate AS invoice_outstanding,
-            SUM(COALESCE(item.base_net_amount, item.net_amount, item.amount)) AS task_amount
+            invoice.docstatus
         FROM `tabPurchase Invoice Item` item
         INNER JOIN `tabPurchase Invoice` invoice
             ON invoice.name = item.parent
@@ -462,14 +466,6 @@ def add_task_payment_details(task_rows):
             AND item.custom_farm_worker_assignment IN ({placeholders})
             AND item.custom_farm_worker_task_row IS NOT NULL
             AND invoice.docstatus IN (0, 1)
-        GROUP BY
-            item.custom_farm_worker_assignment,
-            item.custom_farm_worker_task_row,
-            invoice.name,
-            invoice.docstatus,
-            invoice.base_grand_total,
-            invoice.outstanding_amount,
-            invoice.conversion_rate
         """,
         tuple(assignment_names),
         as_dict=True,
@@ -487,7 +483,6 @@ def add_task_payment_details(task_rows):
     for task in task_rows:
         key = (task.assignment, task.task_row)
         legacy = paid_by_task.get(key, {})
-        paid = flt(legacy.get("amount"))
         invoice_records = invoices_by_task.get(key, [])
         invoice_statuses = []
         invoice_names_for_task = []
@@ -500,30 +495,14 @@ def add_task_payment_details(task_rows):
                 continue
 
             invoice_statuses.append(_("Submitted"))
-            total = flt(invoice.invoice_total)
-            if total > 0:
-                paid_ratio = min(
-                    max(
-                        (total - flt(invoice.invoice_outstanding)) / total,
-                        0,
-                    ),
-                    1,
-                )
-                paid += flt(invoice.task_amount) * paid_ratio
             invoice_payment_refs.update(
                 payment_references.get(invoice.invoice, [])
             )
 
         owed = flt(task.gross_amount)
-        balance = max(owed - paid, 0)
-        if balance <= 0.005:
-            status = _("Paid")
-        elif paid > 0:
-            status = _("Partially Paid")
-        elif "Draft" in invoice_statuses:
-            status = _("Draft Invoice")
-        else:
-            status = _("Unpaid")
+        paid = None
+        balance = None
+        status = _("Currency unverified")
 
         rows.append({
             "worker": task.worker,
@@ -541,6 +520,7 @@ def add_task_payment_details(task_rows):
             "source_record": task.assignment,
             "purchase_invoice": ", ".join(sorted(set(invoice_names_for_task))),
             "task_row": task.task_row,
+            "currency": None,
             "gross_amount": owed,
             "deductions": 0,
             "amount_owed": owed,
@@ -566,14 +546,15 @@ def get_salary_slip_rows(filters, farmer_scope):
     conditions = [
         "salary_slip.docstatus = 1",
         "salary_slip.status IN ('Submitted', 'Withheld')",
-        "worker.payment_type IN ('Daily', 'Weekly', 'Monthly')",
+        "salary_slip.payroll_frequency IN ('Daily', 'Weekly', 'Monthly')",
     ]
     values = []
     add_filter(conditions, values, "worker.farmer", farmer_scope)
     add_filter(conditions, values, "worker.farmer", filters.get("farmer"))
     add_filter(conditions, values, "worker.custom_farm", filters.get("farm"))
     add_filter(conditions, values, "worker.name", filters.get("worker"))
-    add_filter(conditions, values, "worker.payment_type", filters.get("payment_type"))
+    add_filter(conditions, values, "salary_slip.payroll_frequency", filters.get("payment_type"))
+    add_filter(conditions, values, "salary_slip.company", filters.get("company"))
     if filters.get("from_date"):
         conditions.append("salary_slip.end_date >= %s")
         values.append(filters.from_date)
@@ -593,6 +574,15 @@ def get_salary_slip_rows(filters, farmer_scope):
             salary_slip.payroll_frequency,
             salary_slip.status AS slip_status,
             salary_slip.currency,
+            salary_slip.company,
+            company.default_currency AS base_currency,
+            EXISTS (
+                SELECT 1 FROM `tabPayment Entry` payment_entry
+                WHERE payment_entry.docstatus = 1
+                    AND payment_entry.company = salary_slip.company
+                    AND payment_entry.party_type = 'Employee'
+                    AND payment_entry.party = salary_slip.employee
+            ) AS employee_payment_entry_exists,
             salary_slip.base_gross_pay AS gross_amount,
             salary_slip.base_total_deduction AS deductions,
             COALESCE(NULLIF(salary_slip.base_rounded_total, 0), salary_slip.base_net_pay) AS amount_owed,
@@ -602,10 +592,12 @@ def get_salary_slip_rows(filters, farmer_scope):
             salary_slip.leave_without_pay,
             worker.name AS worker,
             worker.worker_name,
-            worker.payment_type,
+            salary_slip.payroll_frequency AS payment_type,
             worker.farmer,
             worker.custom_farm AS farm
         FROM `tabSalary Slip` salary_slip
+        LEFT JOIN `tabCompany` company
+            ON company.name = salary_slip.company
         INNER JOIN `tabEmployee` employee
             ON employee.name = salary_slip.employee
         INNER JOIN `tabFarm Worker` worker
@@ -653,7 +645,7 @@ def add_salary_payment_details(salary_rows):
                 account.party_type,
                 account.party,
                 journal.name AS journal_entry,
-                journal.user_remark,
+                journal.company,
                 SUM(account.debit - account.credit) AS amount_paid
             FROM `tabJournal Entry Account` account
             INNER JOIN `tabJournal Entry` journal
@@ -670,13 +662,30 @@ def add_salary_payment_details(salary_rows):
                 account.party_type,
                 account.party,
                 journal.name,
-                journal.user_remark
+                journal.company
             """,
             tuple(payroll_entries),
             as_dict=True,
         )
 
+    slip_counts = {}
+    if payment_rows:
+        placeholders = ", ".join(["%s"] * len(payroll_entries))
+        counts = frappe.db.sql(
+            f"""
+            SELECT payroll_entry, employee, COUNT(*) AS slip_count
+            FROM `tabSalary Slip`
+            WHERE payroll_entry IN ({placeholders})
+            GROUP BY payroll_entry, employee
+            """,
+            tuple(payroll_entries),
+            as_dict=True,
+        )
+        for count in counts:
+            slip_counts[(count.payroll_entry, count.employee)] = count.slip_count
+
     direct_paid = {}
+    direct_companies = {}
     batch_payments = {}
     references_by_slip = {}
     salary_by_payroll = {}
@@ -687,6 +696,7 @@ def add_salary_payment_details(salary_rows):
         if payment.party_type == "Employee" and payment.party:
             key = (payment.payroll_entry, payment.party)
             direct_paid[key] = direct_paid.get(key, 0) + flt(payment.amount_paid)
+            direct_companies.setdefault(key, set()).add(payment.company)
             for slip in salary_by_payroll.get(payment.payroll_entry, []):
                 if slip.employee == payment.party:
                     references_by_slip.setdefault(slip.salary_slip, set()).add(
@@ -710,27 +720,37 @@ def add_salary_payment_details(salary_rows):
             None,
         )
 
+        employee_slip_count = slip_counts.get((salary.payroll_entry, salary.employee), 0)
+        allocation_unknown = (
+            ((salary.payroll_entry, salary.employee) in direct_paid and employee_slip_count != 1)
+            or not salary.get("base_currency")
+            or not salary.get("company")
+            or not salary.get("payroll_entry")
+            or bool(salary.get("employee_payment_entry_exists"))
+        )
+        if (salary.payroll_entry, salary.employee) in direct_companies:
+            allocation_unknown |= direct_companies[(salary.payroll_entry, salary.employee)] != {salary.company}
         for payment in batch_payments.get(salary.payroll_entry, []):
-            is_withheld_payment = "withheld" in (payment.user_remark or "").lower()
-            is_withheld_slip = salary.slip_status == "Withheld"
-            if is_withheld_payment != is_withheld_slip:
-                continue
-
-            eligible_slips = [
-                slip
-                for slip in salary_by_payroll.get(salary.payroll_entry, [])
-                if (slip.slip_status == "Withheld") == is_withheld_payment
-            ]
-            denominator = sum(flt(slip.amount_owed) for slip in eligible_slips)
-            if denominator > 0:
-                paid += flt(payment.amount_paid) * owed / denominator
+            eligible_count = sum(
+                count
+                for (payroll, _employee), count in slip_counts.items()
+                if payroll == salary.payroll_entry
+            )
+            if payment.company != salary.company:
+                allocation_unknown = True
+            elif eligible_count == 1 and employee_slip_count == 1:
+                paid += flt(payment.amount_paid)
                 references_by_slip.setdefault(salary.salary_slip, set()).add(
                     payment.journal_entry
                 )
+            else:
+                allocation_unknown = True
 
-        paid = flt(paid)
-        balance = max(owed - paid, 0)
-        if balance <= 0.005:
+        paid = None if allocation_unknown else flt(paid)
+        balance = None if allocation_unknown else max(owed - paid, 0)
+        if allocation_unknown:
+            status = _("Payment allocation unknown")
+        elif balance <= 0.005:
             status = _("Paid")
         elif salary.slip_status == "Withheld":
             status = _("Withheld")
@@ -742,9 +762,12 @@ def add_salary_payment_details(salary_rows):
         rows.append({
             "worker": salary.worker,
             "worker_name": salary.worker_name,
+            "employee": salary.employee,
             "payment_type": salary.payment_type,
             "farmer": salary.farmer,
             "farm": salary.farm,
+            "source_company": salary.company,
+            "currency": salary.base_currency,
             "period_start": salary.start_date,
             "period_end": salary.end_date,
             "record_type": _("HRMS Salary Slip ({0})").format(
@@ -806,6 +829,8 @@ def get_monthly_invoice_rows(filters, farmer_scope):
             invoice.custom_farm AS farm,
             invoice.custom_farm_worker AS worker,
             invoice.currency,
+            invoice.company,
+            company.default_currency AS base_currency,
             invoice.base_grand_total AS gross_amount,
             invoice.base_grand_total AS amount_owed,
             invoice.outstanding_amount * invoice.conversion_rate AS invoice_outstanding,
@@ -813,6 +838,8 @@ def get_monthly_invoice_rows(filters, farmer_scope):
             worker.payment_type,
             worker.custom_employee
         FROM `tabPurchase Invoice` invoice
+        LEFT JOIN `tabCompany` company
+            ON company.name = invoice.company
         INNER JOIN `tabFarm Worker` worker
             ON worker.name = invoice.custom_farm_worker
         WHERE {' AND '.join(conditions)}
@@ -870,6 +897,10 @@ def add_monthly_invoice_details(invoice_rows, salary_rows):
         if duplicate:
             owed_for_totals = paid_for_totals = balance_for_totals = None
             status = _("Possible duplicate - excluded from totals")
+        elif not invoice.get("base_currency") or not invoice.get("company"):
+            owed_for_totals = owed
+            paid_for_totals = balance_for_totals = None
+            status = _("Currency unverified")
         else:
             owed_for_totals = owed
             paid_for_totals = paid
@@ -889,6 +920,8 @@ def add_monthly_invoice_details(invoice_rows, salary_rows):
             "payment_type": invoice.payment_type,
             "farmer": invoice.farmer,
             "farm": invoice.farm,
+            "source_company": invoice.company,
+            "currency": invoice.base_currency,
             "period_start": invoice.custom_salary_month,
             "period_end": invoice.custom_salary_month,
             "record_type": _("Monthly Supplier Invoice"),

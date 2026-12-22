@@ -2,6 +2,9 @@
 # For license information, please see license.txt
 import frappe
 from frappe import _
+from frappe.utils import getdate
+
+from agritrace_tz.agritrace_tz.reporting_permissions import restrict_manager_farm
 
 
 def execute(filters=None):
@@ -69,18 +72,57 @@ def get_columns():
             "width": 90
         },
         {
-            "label": _("Total Harvest Quantity"),
+            "label": _("Harvest Total (All Grades, Once per Record)"),
             "fieldname": "total_quantity",
             "fieldtype": "Float",
             "width": 150
+        },
+        {
+            "label": _("Crop"),
+            "fieldname": "crop",
+            "fieldtype": "Link",
+            "options": "Crop",
+            "width": 130
+        },
+        {
+            "label": _("Agricultural Season"),
+            "fieldname": "agricultural_season",
+            "fieldtype": "Link",
+            "options": "Agricultural Season",
+            "width": 140
         }
     ]
 
 
 def get_data(filters):
-    conditions = []
+    restrict_manager_farm(filters)
+    if filters.get("from_date") and filters.get("to_date"):
+        if getdate(filters.from_date) > getdate(filters.to_date):
+            frappe.throw(_("Harvest Date From cannot be after Harvest Date To."))
 
-    for field in ["farmer", "farm", "crop_cycle"]:
+    cycle_conditions = {}
+    for field in ("farmer", "farm", "crop", "agricultural_season"):
+        if filters.get(field):
+            cycle_conditions[field] = filters.get(field)
+    if filters.get("crop_cycle"):
+        cycle_conditions["name"] = filters.crop_cycle
+
+    cycles = frappe.get_list(
+        "Crop Cycle",
+        filters=cycle_conditions,
+        fields=["name", "crop", "agricultural_season"],
+        limit_page_length=0,
+    )
+    cycles_by_name = {cycle.name: cycle for cycle in cycles}
+    if not cycles_by_name:
+        return []
+
+    conditions = [
+        ["docstatus", "=", 1],
+        ["crop_cycle", "in", list(cycles_by_name)],
+    ]
+
+    for field in ["farmer", "farm"]:
         if filters.get(field):
             conditions.append([
                 field,
@@ -111,9 +153,11 @@ def get_data(filters):
             "farm",
             "crop_cycle",
             "harvest_date",
-            "total_quantity"
+            "total_quantity",
+            "uom",
         ],
-        order_by="harvest_date desc"
+        order_by="harvest_date desc",
+        limit_page_length=0,
     )
 
     if not harvest_records:
@@ -170,7 +214,8 @@ def get_data(filters):
             []
         )
 
-        for detail in details:
+        for index, detail in enumerate(details):
+            cycle = cycles_by_name[record.crop_cycle]
             data.append([
                 record.name,
                 record.farmer,
@@ -179,8 +224,10 @@ def get_data(filters):
                 record.harvest_date,
                 detail.produce_grade,
                 detail.quantity,
-                detail.uom,
-                record.total_quantity
+                detail.uom or record.uom,
+                record.total_quantity if index == 0 else None,
+                cycle.crop,
+                cycle.agricultural_season,
             ])
 
     return data

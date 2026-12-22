@@ -1,0 +1,7 @@
+{
+ "doctype": "Dashboard Chart Source",
+ "module": "Agritrace Tz",
+ "name": "AgriTrace Ledger Trends",
+ "source_name": "AgriTrace Ledger Trends",
+ "timeseries": 0
+}

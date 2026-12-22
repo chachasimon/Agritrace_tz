@@ -4,6 +4,8 @@
 import frappe
 from frappe import _
 
+from agritrace_tz.agritrace_tz.reporting_permissions import restrict_manager_farm
+
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
@@ -70,6 +72,7 @@ def get_columns():
 
 
 def get_data(filters):
+    restrict_manager_farm(filters)
     income_conditions = []
     expense_conditions = []
 

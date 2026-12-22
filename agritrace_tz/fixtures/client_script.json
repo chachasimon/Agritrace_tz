@@ -1,0 +1,24 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Stock Entry",
+  "enabled": 1,
+  "modified": "2026-12-22 12:10:20.826797",
+  "module": "Agritrace Tz",
+  "name": "Stock Entry Client Script",
+  "script": "frappe.ui.form.on(\"Stock Entry\", {\n    setup(frm) {\n        frm.set_query(\"custom_farm\", function() {\n            return {\n                filters: {\n                    farmer: frm.doc.custom_farmer\n                }\n            };\n        });\n    },\n\n    refresh(frm) {\n        if (frm.doc.docstatus !== 1 || !frappe.model.can_create(\"Sales Order\")) return;\n\n        frm.add_custom_button(__(\"Sales Order\"), function() {\n            const farmer = frm.doc.custom_farmer;\n            const farm = frm.doc.custom_farm;\n            frappe.new_doc(\"Sales Order\", { custom_farmer: farmer, custom_farm: farm }, function(doc) {\n                doc.__stock_entry_ownership = { farmer, farm };\n            });\n        }, __(\"Create\"));\n    }\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Order",
+  "enabled": 1,
+  "modified": "2026-11-06 12:36:56.389306",
+  "module": "Agritrace Tz",
+  "name": "Sales Order Client Script",
+  "script": "frappe.ui.form.on('Sales Order', {\n    setup(frm) {\n        frm.set_query('custom_farm', function() {\n            return {\n                filters: {\n                    farmer: frm.doc.custom_farmer\n                }\n            };\n        });\n    },\n\n    custom_farmer(frm) {\n        const prefill = frm.doc.__stock_entry_ownership;\n        delete frm.doc.__stock_entry_ownership;\n        if (!prefill || prefill.farmer !== frm.doc.custom_farmer || prefill.farm !== frm.doc.custom_farm) {\n            frm.set_value('custom_farm', '');\n        }\n        frm.refresh_field('items');\n    }\n});\n\n\nfrappe.ui.form.on('Sales Order Item', {\n    form_render(frm, cdt, cdn) {\n        set_item_queries(frm, cdt, cdn);\n    },\n\n    item_code(frm, cdt, cdn) {\n        let row = locals[cdt][cdn];\n\n        frappe.model.set_value(cdt, cdn, 'custom_farmer', frm.doc.custom_farmer);\n        frappe.model.set_value(cdt, cdn, 'custom_farm', frm.doc.custom_farm);\n        frappe.model.set_value(cdt, cdn, 'custom_crop_cycle', '');\n\n        set_item_queries(frm, cdt, cdn);\n    },\n\n    custom_farmer(frm, cdt, cdn) {\n        let row = locals[cdt][cdn];\n\n        frappe.model.set_value(cdt, cdn, 'custom_farm', '');\n        frappe.model.set_value(cdt, cdn, 'custom_crop_cycle', '');\n\n        set_item_queries(frm, cdt, cdn);\n    },\n\n    custom_farm(frm, cdt, cdn) {\n        frappe.model.set_value(cdt, cdn, 'custom_crop_cycle', '');\n        set_item_queries(frm, cdt, cdn);\n    }\n});\n\n\nfunction set_item_queries(frm, cdt, cdn) {\n    let row = locals[cdt][cdn];\n\n    frappe.meta.get_docfield(\n        'Sales Order Item',\n        'custom_farmer',\n        frm.doc.name\n    );\n\n    frm.fields_dict.items.grid.get_field('custom_farmer').get_query =\n        function(doc, cdt, cdn) {\n            return {\n                filters: {\n                    status: 'Active'\n                }\n            };\n        };\n\n    frm.fields_dict.items.grid.get_field('custom_farm').get_query =\n        function(doc, cdt, cdn) {\n            return {\n                filters: {\n                    farmer: row.custom_farmer\n                }\n            };\n        };\n\n    frm.fields_dict.items.grid.get_field('custom_crop_cycle').get_query =\n        function(doc, cdt, cdn) {\n            return {\n                filters: {\n                    farmer: row.custom_farmer,\n                    farm: row.custom_farm\n                }\n            };\n        };\n}",
+  "view": "Form"
+ }
+]

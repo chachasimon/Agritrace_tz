@@ -22,6 +22,18 @@ frappe.query_reports["AgriTrace Crop Production Report"] = {
             options: "Crop Cycle"
         },
         {
+            fieldname: "crop",
+            label: __("Crop"),
+            fieldtype: "Link",
+            options: "Crop"
+        },
+        {
+            fieldname: "agricultural_season",
+            label: __("Agricultural Season"),
+            fieldtype: "Link",
+            options: "Agricultural Season"
+        },
+        {
             fieldname: "from_date",
             label: __("Harvest Date From"),
             fieldtype: "Date"
