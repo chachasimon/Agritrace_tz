@@ -1,8 +1,19 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261223-crops">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+    <script src="/assets/agritrace_tz/js/directory-filters.js?v=20261223"></script>
+{% endblock %}
+
 {% block page_content %}
 {% include "templates/includes/site_header.html" %}
-<div class="dashboard-page">
+<div class="dashboard-page dashboard-page--crops">
     <div class="container dashboard-wrap">
         <aside class="sidebar">
             <div class="sidebar-brand">
@@ -26,30 +37,84 @@
         <main class="dashboard-content">
             <div class="page-header">
                 <div>
-                    <span class="eyebrow">Planning</span>
+                    <span class="eyebrow">Your growing seasons</span>
                     <h1 class="dashboard-title">Crop planning</h1>
+                    <p class="farm-intro">Review your recorded crop cycles, planting dates, and harvest plans.</p>
                 </div>
-                <a class="button primary" href="/operations">Start activity</a>
+                <a class="button ghost" href="/farmer-dashboard">Back to dashboard</a>
             </div>
 
-            <section class="dashboard-layout">
-                <div class="panel">
-                    <h3>Season overview</h3>
-                    <ul class="list">
-                        <li><span>Maize</span><span class="meta-badge">8.2 t/ha</span></li>
-                        <li><span>Rice</span><span class="meta-badge">6.6 t/ha</span></li>
-                        <li><span>Sunflower</span><span class="meta-badge">5.1 t/ha</span></li>
-                    </ul>
+            {% if crop_cycles %}
+            <section class="farm-directory" aria-labelledby="crop-directory-title" data-directory data-directory-singular="crop cycle" data-directory-plural="crop cycles">
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="crop-directory-title">Your crop cycles</h2>
+                        <p data-directory-count aria-live="polite">{{ crop_cycles|length }} crop cycle{% if crop_cycles|length != 1 %}s{% endif %}</p>
+                    </div>
+                    <div class="farm-filters" data-directory-controls hidden>
+                        <div>
+                            <label for="crop-search">Search crop cycles</label>
+                            <input id="crop-search" type="search" placeholder="Cycle, crop or farm" autocomplete="off" data-directory-search>
+                        </div>
+                        <div>
+                            <label for="crop-farm">Farm</label>
+                            <select id="crop-farm" data-directory-filter="farm">
+                                <option value="">All farms</option>
+                                {% for farm in cycle_farms %}
+                                <option value="{{ farm|e }}">{{ farm|e }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="crop-status">Status</label>
+                            <select id="crop-status" data-directory-filter="status">
+                                <option value="">All statuses</option>
+                                <option value="Planned">Planned</option>
+                                <option value="Planted">Planted</option>
+                                <option value="Growing">Growing</option>
+                                <option value="Harvesting">Harvesting</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <div class="panel">
-                    <h3>Upcoming milestones</h3>
-                    <ul class="list">
-                        <li><span>Irrigation review</span><span class="meta-badge">This week</span></li>
-                        <li><span>Harvest readiness</span><span class="meta-badge">2 weeks</span></li>
-                        <li><span>Input procurement</span><span class="meta-badge">Due soon</span></li>
-                    </ul>
+
+                <div class="farm-grid">
+                    {% for cycle in crop_cycles %}
+                    <article class="card farm-card" data-directory-card data-filter-farm="{{ (cycle.farm or '')|e }}" data-filter-status="{{ (cycle.status or '')|e }}">
+                        <div class="farm-card-heading">
+                            <span class="farm-card-icon" aria-hidden="true">🌱</span>
+                            <span class="farm-status">{{ (cycle.status or "Status not recorded")|e }}</span>
+                        </div>
+                        <h3>{{ (cycle.crop_cycle_name or cycle.name)|e }}</h3>
+                        <p class="farm-code">Crop: {{ (cycle.crop or "Not recorded")|e }}</p>
+                        <p class="farm-location">Farm: {{ (cycle.farm or "Not recorded")|e }}</p>
+                        <p>Planting date: {{ (cycle.planting_date or "Not recorded")|e }}</p>
+                        <details class="farm-details">
+                            <summary>View crop cycle details</summary>
+                            <dl>
+                                <div><dt>Plot</dt><dd>{{ (cycle.plot or "Not recorded")|e }}</dd></div>
+                                <div><dt>Season</dt><dd>{{ (cycle.agricultural_season or "Not recorded")|e }}</dd></div>
+                                <div><dt>Expected harvest date</dt><dd>{{ (cycle.expected_harvest_date or "Not recorded")|e }}</dd></div>
+                                <div><dt>Actual harvest date</dt><dd>{{ (cycle.actual_harvest_date or "Not recorded")|e }}</dd></div>
+                                <div>
+                                    <dt>Measured cultivated area</dt>
+                                    <dd>{% if cycle.cultivated_area and cycle.cultivated_area_unit %}{{ cycle.cultivated_area|e }} {{ cycle.cultivated_area_unit|e }}{% else %}Not recorded{% endif %}</dd>
+                                </div>
+                            </dl>
+                        </details>
+                    </article>
+                    {% endfor %}
                 </div>
+                <p class="farm-empty" data-directory-no-results hidden>No crop cycles match your search and filters.</p>
             </section>
+            {% else %}
+            <section class="farm-empty">
+                <h2>No crop cycles found</h2>
+                <p>No crop cycles are available for your account yet. Contact your administrator if you expect to see a crop cycle here.</p>
+            </section>
+            {% endif %}
         </main>
     </div>
 </div>

@@ -8,7 +8,7 @@
 {% block body_include %}
     {{ super() }}
     <script src="/assets/agritrace_tz/js/agritrace.js"></script>
-    <script src="/assets/agritrace_tz/js/my-farms.js"></script>
+    <script src="/assets/agritrace_tz/js/directory-filters.js?v=20261223"></script>
 {% endblock %}
 
 {% block page_content %}
@@ -45,20 +45,20 @@
             </div>
 
             {% if farms %}
-            <section class="farm-directory" aria-labelledby="farm-directory-title">
+            <section class="farm-directory" aria-labelledby="farm-directory-title" data-directory data-directory-singular="farm" data-directory-plural="farms">
                 <div class="farm-directory-heading">
                     <div>
                         <h2 id="farm-directory-title">Your farms</h2>
-                        <p data-farm-count aria-live="polite">{{ farms|length }} farm{% if farms|length != 1 %}s{% endif %}</p>
+                        <p data-directory-count aria-live="polite">{{ farms|length }} farm{% if farms|length != 1 %}s{% endif %}</p>
                     </div>
-                    <div class="farm-filters" data-farm-filters hidden>
+                    <div class="farm-filters" data-directory-controls hidden>
                         <div>
                             <label for="farm-search">Search farms</label>
-                            <input id="farm-search" type="search" placeholder="Name, code or location" autocomplete="off">
+                            <input id="farm-search" type="search" placeholder="Name, code or location" autocomplete="off" data-directory-search>
                         </div>
                         <div>
                             <label for="farm-status">Status</label>
-                            <select id="farm-status">
+                            <select id="farm-status" data-directory-filter="status">
                                 <option value="">All statuses</option>
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
@@ -69,7 +69,7 @@
 
                 <div class="farm-grid">
                     {% for farm in farms %}
-                    <article class="card farm-card" data-farm-card data-farm-status="{{ (farm.status or '')|e }}">
+                    <article class="card farm-card" data-directory-card data-filter-status="{{ (farm.status or '')|e }}">
                         <div class="farm-card-heading">
                             <span class="farm-card-icon" aria-hidden="true">🌾</span>
                             <span class="farm-status">{{ (farm.status or "Status not recorded")|e }}</span>
@@ -93,7 +93,7 @@
                     </article>
                     {% endfor %}
                 </div>
-                <p class="farm-empty" data-farm-no-results hidden>No farms match your search and status filter.</p>
+                <p class="farm-empty" data-directory-no-results hidden>No farms match your search and status filter.</p>
             </section>
             {% else %}
             <section class="farm-empty">

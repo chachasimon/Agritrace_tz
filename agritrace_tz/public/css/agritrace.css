@@ -1535,7 +1535,9 @@ body:has(.public-photo-page--insights) {
 }
 
 body:has(.dashboard-page--farms) > .navbar,
-body:has(.dashboard-page--farms) > .web-footer {
+body:has(.dashboard-page--farms) > .web-footer,
+body:has(.dashboard-page--crops) > .navbar,
+body:has(.dashboard-page--crops) > .web-footer {
   display: none !important;
 }
 
@@ -1545,21 +1547,27 @@ body:has(.dashboard-page--farms) > .web-footer {
     url("/assets/agritrace_tz/features-bg.jpg") center / cover no-repeat;
 }
 
-.dashboard-page--farms .dashboard-content {
+.dashboard-page--crops {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/operations-bg.jpg") center / cover no-repeat;
+}
+
+:is(.dashboard-page--farms, .dashboard-page--crops) .dashboard-content {
   align-content: start;
   min-width: 0;
 }
 
-.dashboard-page--farms .page-header {
+:is(.dashboard-page--farms, .dashboard-page--crops) .page-header {
   align-items: flex-start;
   color: #fff;
 }
 
-.dashboard-page--farms .dashboard-title {
+:is(.dashboard-page--farms, .dashboard-page--crops) .dashboard-title {
   color: #fff;
 }
 
-.dashboard-page--farms .eyebrow {
+:is(.dashboard-page--farms, .dashboard-page--crops) .eyebrow {
   color: #d7f0dd;
 }
 
@@ -1697,7 +1705,7 @@ body:has(.dashboard-page--farms) > .web-footer {
 }
 
 @media (max-width: 760px) {
-  .dashboard-page--farms .page-header {
+  :is(.dashboard-page--farms, .dashboard-page--crops) .page-header {
     flex-direction: column;
   }
 

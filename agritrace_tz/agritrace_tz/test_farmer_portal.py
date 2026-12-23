@@ -10,6 +10,7 @@ from agritrace_tz.agritrace_tz.api import get_farmer_dashboard_summary
 from agritrace_tz.agritrace_tz.farmer_portal import ensure_farmer_portal_access
 
 my_farms_page = import_module("agritrace_tz.www.my_farms")
+crop_planning_page = import_module("agritrace_tz.www.crop_planning")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -76,6 +77,42 @@ class TestFarmerPortalSecurity(FrappeTestCase):
         ), patch.object(my_farms_page.frappe, "get_list") as get_list:
             with self.assertRaises(frappe.PermissionError):
                 my_farms_page.get_context(frappe._dict())
+
+        get_list.assert_not_called()
+
+    def test_crop_planning_lists_all_accessible_cycles_for_linked_farmer(self):
+        portal_context = {
+            "current_user": "farmer@example.com",
+            "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One",
+            "page_title": "Crop Planning",
+        }
+        cycles = [frappe._dict(farm="Farm B" if i % 2 else "Farm A") for i in range(25)]
+        context = frappe._dict()
+        with patch.object(
+            crop_planning_page, "get_farmer_portal_context", return_value=portal_context
+        ) as access, patch.object(crop_planning_page.frappe, "get_list", return_value=cycles) as get_list:
+            crop_planning_page.get_context(context)
+
+        access.assert_called_once_with("/crop-planning", "Crop Planning")
+        self.assertEqual(context.crop_cycles, cycles)
+        self.assertEqual(context.cycle_farms, ["Farm A", "Farm B"])
+        self.assertEqual(context.no_cache, 1)
+        self.assertEqual(get_list.call_args.args, ("Crop Cycle",))
+        self.assertEqual(get_list.call_args.kwargs["filters"], {"farmer": "FARM-001"})
+        self.assertEqual(get_list.call_args.kwargs["limit_page_length"], 0)
+
+    def test_crop_planning_controller_is_discoverable(self):
+        page = TemplatePage("crop-planning")
+        page.set_pymodule()
+        self.assertEqual(page.pymodule_name, "agritrace_tz.www.crop_planning")
+
+    def test_crop_planning_does_not_query_without_portal_access(self):
+        with patch.object(
+            crop_planning_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(crop_planning_page.frappe, "get_list") as get_list:
+            with self.assertRaises(frappe.PermissionError):
+                crop_planning_page.get_context(frappe._dict())
 
         get_list.assert_not_called()
 
