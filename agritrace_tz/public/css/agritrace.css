@@ -1533,3 +1533,176 @@ body:has(.public-photo-page--insights) {
     background-attachment: scroll;
   }
 }
+
+body:has(.dashboard-page--farms) > .navbar,
+body:has(.dashboard-page--farms) > .web-footer {
+  display: none !important;
+}
+
+.dashboard-page--farms {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/features-bg.jpg") center / cover no-repeat;
+}
+
+.dashboard-page--farms .dashboard-content {
+  align-content: start;
+  min-width: 0;
+}
+
+.dashboard-page--farms .page-header {
+  align-items: flex-start;
+  color: #fff;
+}
+
+.dashboard-page--farms .dashboard-title {
+  color: #fff;
+}
+
+.dashboard-page--farms .eyebrow {
+  color: #d7f0dd;
+}
+
+.farm-intro {
+  max-width: 38rem;
+  margin: 0.5rem 0 0;
+  color: #e5f4e8;
+}
+
+.farm-directory,
+.farm-empty {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--agrifarm-border);
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: var(--agrifarm-shadow);
+}
+
+.farm-directory-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.farm-directory-heading h2,
+.farm-empty h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.farm-directory-heading p,
+.farm-empty p {
+  margin: 0.3rem 0 0;
+  color: var(--agrifarm-muted);
+}
+
+.farm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.farm-filters label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--agrifarm-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.farm-filters input,
+.farm-filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #a2b9a8;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--agrifarm-ink);
+}
+
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+}
+
+.farm-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.farm-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.farm-card-icon {
+  font-size: 1.6rem;
+}
+
+.farm-status {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--agrifarm-green-100);
+  color: var(--agrifarm-green-900);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.farm-card .farm-code {
+  font-size: 0.9rem;
+}
+
+.farm-card .farm-location {
+  margin-top: 0.6rem;
+}
+
+.farm-details {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--agrifarm-border);
+}
+
+.farm-details summary {
+  color: var(--agrifarm-green-900);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.farm-details dl {
+  margin: 0.8rem 0 0;
+}
+
+.farm-details dl div {
+  margin-top: 0.5rem;
+}
+
+.farm-details dt {
+  font-size: 0.8rem;
+  color: var(--agrifarm-muted);
+}
+
+.farm-details dd {
+  margin: 0;
+}
+
+.farm-directory [hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .dashboard-page--farms .page-header {
+    flex-direction: column;
+  }
+
+  .farm-filters,
+  .farm-filters > div {
+    width: 100%;
+  }
+}

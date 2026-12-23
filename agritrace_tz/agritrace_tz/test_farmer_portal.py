@@ -1,11 +1,15 @@
 from datetime import date
+from importlib import import_module
 from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.website.page_renderers.template_page import TemplatePage
 
 from agritrace_tz.agritrace_tz.api import get_farmer_dashboard_summary
 from agritrace_tz.agritrace_tz.farmer_portal import ensure_farmer_portal_access
+
+my_farms_page = import_module("agritrace_tz.www.my_farms")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -40,6 +44,40 @@ class TestFarmerPortalSecurity(FrappeTestCase):
         ):
             with self.assertRaises(frappe.PermissionError):
                 ensure_farmer_portal_access("/farmer-dashboard", user="farmer@example.com")
+
+    def test_my_farms_lists_all_accessible_farms_for_linked_farmer(self):
+        portal_context = {
+            "current_user": "farmer@example.com",
+            "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One",
+            "page_title": "My Farms",
+        }
+        farms = [frappe._dict(farm_name=f"Farm {i}") for i in range(25)]
+        context = frappe._dict()
+        with patch.object(my_farms_page, "get_farmer_portal_context", return_value=portal_context), patch.object(
+            my_farms_page.frappe, "get_list", return_value=farms
+        ) as get_list:
+            my_farms_page.get_context(context)
+
+        self.assertEqual(context.farms, farms)
+        self.assertEqual(context.no_cache, 1)
+        self.assertEqual(get_list.call_args.args, ("Farm",))
+        self.assertEqual(get_list.call_args.kwargs["filters"], {"farmer": "FARM-001"})
+        self.assertEqual(get_list.call_args.kwargs["limit_page_length"], 0)
+
+    def test_my_farms_controller_is_discoverable(self):
+        page = TemplatePage("my-farms")
+        page.set_pymodule()
+        self.assertEqual(page.pymodule_name, "agritrace_tz.www.my_farms")
+
+    def test_my_farms_does_not_query_without_portal_access(self):
+        with patch.object(
+            my_farms_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(my_farms_page.frappe, "get_list") as get_list:
+            with self.assertRaises(frappe.PermissionError):
+                my_farms_page.get_context(frappe._dict())
+
+        get_list.assert_not_called()
 
     def test_dashboard_summary_resolves_logged_in_farmer_without_fallback(self):
         def count_records(doctype, filters=None):

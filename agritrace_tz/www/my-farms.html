@@ -1,8 +1,19 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261223-farms">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+    <script src="/assets/agritrace_tz/js/my-farms.js"></script>
+{% endblock %}
+
 {% block page_content %}
 {% include "templates/includes/site_header.html" %}
-<div class="dashboard-page">
+<div class="dashboard-page dashboard-page--farms">
     <div class="container dashboard-wrap">
         <aside class="sidebar">
             <div class="sidebar-brand">
@@ -26,29 +37,70 @@
         <main class="dashboard-content">
             <div class="page-header">
                 <div>
-                    <span class="eyebrow">Portfolio</span>
+                    <span class="eyebrow">Your farm portfolio</span>
                     <h1 class="dashboard-title">My farms</h1>
+                    <p class="farm-intro">Explore the farms linked to your account and view their recorded details.</p>
                 </div>
-                <a class="button primary" href="/operations">Add farm activity</a>
+                <a class="button ghost" href="/farmer-dashboard">Back to dashboard</a>
             </div>
 
-            <section class="grid-3">
-                <article class="card">
-                    <span class="icon">🌾</span>
-                    <h3>North Plot</h3>
-                    <p>Maize and sunflower rotation. Seasonal production plan active.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">🌿</span>
-                    <h3>River Basin</h3>
-                    <p>Rice cluster with irrigation monitoring and quality checks.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">🐄</span>
-                    <h3>Central Farm</h3>
-                    <p>Mixed field with crop operations, labour scheduling, and equipment tracking.</p>
-                </article>
+            {% if farms %}
+            <section class="farm-directory" aria-labelledby="farm-directory-title">
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="farm-directory-title">Your farms</h2>
+                        <p data-farm-count aria-live="polite">{{ farms|length }} farm{% if farms|length != 1 %}s{% endif %}</p>
+                    </div>
+                    <div class="farm-filters" data-farm-filters hidden>
+                        <div>
+                            <label for="farm-search">Search farms</label>
+                            <input id="farm-search" type="search" placeholder="Name, code or location" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="farm-status">Status</label>
+                            <select id="farm-status">
+                                <option value="">All statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="farm-grid">
+                    {% for farm in farms %}
+                    <article class="card farm-card" data-farm-card data-farm-status="{{ (farm.status or '')|e }}">
+                        <div class="farm-card-heading">
+                            <span class="farm-card-icon" aria-hidden="true">🌾</span>
+                            <span class="farm-status">{{ (farm.status or "Status not recorded")|e }}</span>
+                        </div>
+                        <h3>{{ farm.farm_name|e }}</h3>
+                        <p class="farm-code">Code: {{ (farm.farm_code or "Not recorded")|e }}</p>
+                        <p class="farm-location">{{ (farm.location or "Location not recorded")|e }}</p>
+                        <details class="farm-details">
+                            <summary>View farm details</summary>
+                            <dl>
+                                <div><dt>District</dt><dd>{{ (farm.district or "Not recorded")|e }}</dd></div>
+                                <div><dt>Region</dt><dd>{{ (farm.region or "Not recorded")|e }}</dd></div>
+                                <div>
+                                    <dt>Farm size</dt>
+                                    <dd>{% if farm.total_size and farm.area_unit %}{{ farm.total_size|e }} {{ farm.area_unit|e }}{% else %}Not recorded{% endif %}</dd>
+                                </div>
+                                <div><dt>Ownership</dt><dd>{{ (farm.ownership_type or "Not recorded")|e }}</dd></div>
+                                <div><dt>Registered</dt><dd>{{ (farm.registration_date or "Not recorded")|e }}</dd></div>
+                            </dl>
+                        </details>
+                    </article>
+                    {% endfor %}
+                </div>
+                <p class="farm-empty" data-farm-no-results hidden>No farms match your search and status filter.</p>
             </section>
+            {% else %}
+            <section class="farm-empty">
+                <h2>No farms found</h2>
+                <p>No farm records are available for your account yet. Contact your administrator if you expect to see a farm here.</p>
+            </section>
+            {% endif %}
         </main>
     </div>
 </div>

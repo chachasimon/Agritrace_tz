@@ -12,6 +12,12 @@ bench get-app $URL_OF_THIS_REPO --branch main
 bench install-app agritrace_tz
 ```
 
+### Farmer portal
+
+The My Farms page lists Farm records linked to the signed-in Farmer that the
+user is permitted to read. Farm details and filters are available on the page;
+accounts without a linked Farmer cannot access it.
+
 ### Reporting
 
 The AgriTrace Crop Production Report includes submitted Harvest Records only.
