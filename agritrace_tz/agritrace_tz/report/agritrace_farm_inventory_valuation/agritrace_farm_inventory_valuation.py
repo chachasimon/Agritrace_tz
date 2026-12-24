@@ -101,6 +101,10 @@ def get_owned_warehouses(filters):
         warehouse_filters["custom_farm"] = filters.farm
     if filters.get("farmer"):
         warehouse_filters["custom_farmer"] = filters.farmer
+    return get_consistently_owned_warehouses(warehouse_filters)
+
+
+def get_consistently_owned_warehouses(warehouse_filters):
     warehouses = frappe.get_list(
         "Warehouse",
         filters=warehouse_filters,

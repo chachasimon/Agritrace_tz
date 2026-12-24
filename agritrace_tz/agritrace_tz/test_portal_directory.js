@@ -102,3 +102,21 @@ test("financial records combine farm, type and search filters", () => {
     assert.equal(records.noResults.hidden, false);
     assert.equal(records.count.textContent, "0 records");
 });
+
+test("inventory search and farm filters work together", () => {
+    const stock = createDirectory("stock record", "stock records", [
+        { text: "Maize Seed Store A", "data-filter-farm": "Farm A" },
+        { text: "Maize Seed Store B", "data-filter-farm": "Farm B" },
+        { text: "Fertilizer Store A", "data-filter-farm": "Farm A" },
+    ], ["farm"]);
+    loadDirectories(stock);
+    stock.search.value = "maize";
+    stock.search.handlers.input();
+    stock.filters[0].value = "Farm A";
+    stock.filters[0].handlers.change();
+    assert.deepEqual(stock.cards.map((card) => card.hidden), [false, true, true]);
+    assert.equal(stock.count.textContent, "1 stock record");
+    stock.search.value = "rice";
+    stock.search.handlers.input();
+    assert.equal(stock.noResults.hidden, false);
+});

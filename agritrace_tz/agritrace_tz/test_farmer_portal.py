@@ -13,6 +13,7 @@ my_farms_page = import_module("agritrace_tz.www.my_farms")
 crop_planning_page = import_module("agritrace_tz.www.crop_planning")
 operations_page = import_module("agritrace_tz.www.operations")
 financials_page = import_module("agritrace_tz.www.financials")
+inventory_page = import_module("agritrace_tz.www.inventory")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -206,6 +207,69 @@ class TestFarmerPortalSecurity(FrappeTestCase):
         ), patch.object(frappe, "get_list", side_effect=[[], frappe.PermissionError]):
             with self.assertRaises(frappe.PermissionError):
                 financials_page.get_context(frappe._dict())
+
+    def test_inventory_shows_only_accessible_stock_in_owned_warehouses(self):
+        portal_context = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Inventory",
+        }
+        warehouses = {
+            "WH-1": frappe._dict(name="WH-1", custom_farm="Farm A", custom_farmer="FARM-001"),
+            "WH-2": frappe._dict(name="WH-2", custom_farm="Farm B", custom_farmer="OTHER"),
+        }
+        bins = [
+            frappe._dict(warehouse="WH-1", item_code="SEED", actual_qty=0, stock_uom="Kg"),
+            frappe._dict(warehouse="WH-1", item_code="HIDDEN", actual_qty=2, stock_uom="Kg"),
+            frappe._dict(warehouse="WH-2", item_code="SEED", actual_qty=9, stock_uom="Kg"),
+        ]
+        context = frappe._dict()
+        with patch.object(
+            inventory_page, "get_farmer_portal_context", return_value=portal_context
+        ), patch.object(
+            inventory_page, "get_consistently_owned_warehouses", return_value=warehouses
+        ) as owned, patch.object(frappe, "has_permission", return_value=True), patch.object(
+            frappe, "get_list", side_effect=[bins, [frappe._dict(name="SEED", item_name="Seeds")]]
+        ) as get_list:
+            inventory_page.get_context(context)
+
+        self.assertEqual(owned.call_args.args[0]["custom_farmer"], "FARM-001")
+        self.assertEqual([row.name for row in context.warehouses], ["WH-1"])
+        self.assertEqual(len(context.stock), 1)
+        self.assertEqual(context.stock[0]["actual_qty"], 0)
+        self.assertEqual(context.stock[0]["stock_uom"], "Kg")
+        self.assertEqual(context.stock_farms, ["Farm A"])
+        self.assertEqual(context.no_cache, 1)
+        self.assertEqual(get_list.call_args_list[0].kwargs["filters"]["warehouse"], ["in", ["WH-1"]])
+        self.assertEqual(set(get_list.call_args_list[1].kwargs["filters"]["name"][1]), {"SEED", "HIDDEN"})
+        self.assertTrue(all(call.kwargs["limit_page_length"] == 0 for call in get_list.call_args_list))
+
+    def test_inventory_does_not_query_bins_without_permission_or_warehouses(self):
+        portal_context = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Inventory",
+        }
+        warehouse = frappe._dict(name="WH-1", custom_farm="Farm A", custom_farmer="FARM-001")
+        for can_read, warehouses in [(False, {"WH-1": warehouse}), (True, {})]:
+            with self.subTest(can_read=can_read, warehouses=bool(warehouses)), patch.object(
+                inventory_page, "get_farmer_portal_context", return_value=portal_context
+            ), patch.object(
+                inventory_page, "get_consistently_owned_warehouses", return_value=warehouses
+            ), patch.object(frappe, "has_permission", return_value=can_read), patch.object(
+                frappe, "get_list"
+            ) as get_list:
+                context = frappe._dict()
+                inventory_page.get_context(context)
+                self.assertEqual(context.stock, [])
+                self.assertEqual(context.can_view_stock, can_read)
+                get_list.assert_not_called()
+
+    def test_inventory_does_not_query_without_portal_access(self):
+        with patch.object(
+            inventory_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(inventory_page, "get_consistently_owned_warehouses") as warehouses:
+            with self.assertRaises(frappe.PermissionError):
+                inventory_page.get_context(frappe._dict())
+        warehouses.assert_not_called()
 
     def test_daily_work_review_excludes_ineligible_dates_and_workers(self):
         rows = [

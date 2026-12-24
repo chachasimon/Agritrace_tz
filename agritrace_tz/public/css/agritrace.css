@@ -1541,7 +1541,9 @@ body:has(.dashboard-page--crops) > .web-footer,
 body:has(.dashboard-page--operations) > .navbar,
 body:has(.dashboard-page--operations) > .web-footer,
 body:has(.dashboard-page--financials) > .navbar,
-body:has(.dashboard-page--financials) > .web-footer {
+body:has(.dashboard-page--financials) > .web-footer,
+body:has(.dashboard-page--inventory) > .navbar,
+body:has(.dashboard-page--inventory) > .web-footer {
   display: none !important;
 }
 
@@ -1569,21 +1571,27 @@ body:has(.dashboard-page--financials) > .web-footer {
     url("/assets/agritrace_tz/pexels-tomfisk-34014614.jpg") center / cover no-repeat;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .dashboard-content {
+.dashboard-page--inventory {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/features-bg.jpg") center / cover no-repeat;
+}
+
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .dashboard-content {
   align-content: start;
   min-width: 0;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .page-header {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .page-header {
   align-items: flex-start;
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .dashboard-title {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .dashboard-title {
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .eyebrow {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .eyebrow {
   color: #d7f0dd;
 }
 
@@ -1752,7 +1760,7 @@ body:has(.dashboard-page--financials) > .web-footer {
 }
 
 @media (max-width: 760px) {
-  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .page-header {
+  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .page-header {
     flex-direction: column;
   }
 

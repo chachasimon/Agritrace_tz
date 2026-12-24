@@ -28,6 +28,10 @@ Financials lists accessible Farm Income and Farm Expense records for the linked
 Farmer. These operational records do not establish accounting profit or payment.
 They have no currency field, so the page does not assign a currency or add
 their amounts into totals.
+Inventory lists accessible non-group warehouses with matching Farm and Farmer
+ownership. Current Bin quantities appear only with Bin read permission and for
+accessible Items; missing bins are not treated as zero. Quantities are actual
+stock, not projected availability or a low-stock assessment.
 
 ### Reporting
 
