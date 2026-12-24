@@ -1,6 +1,6 @@
 from datetime import date
 from importlib import import_module
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -11,6 +11,7 @@ from agritrace_tz.agritrace_tz.farmer_portal import ensure_farmer_portal_access
 
 my_farms_page = import_module("agritrace_tz.www.my_farms")
 crop_planning_page = import_module("agritrace_tz.www.crop_planning")
+operations_page = import_module("agritrace_tz.www.operations")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -115,6 +116,87 @@ class TestFarmerPortalSecurity(FrappeTestCase):
                 crop_planning_page.get_context(frappe._dict())
 
         get_list.assert_not_called()
+
+    def test_operations_lists_only_the_linked_farmers_records(self):
+        portal_context = {
+            "current_user": "farmer@example.com",
+            "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One",
+            "page_title": "Operations",
+        }
+        activities = [frappe._dict(farm="Farm A")]
+        assignments = [frappe._dict(farm="Farm B")]
+        context = frappe._dict()
+        with patch.object(
+            operations_page, "get_farmer_portal_context", return_value=portal_context
+        ) as access, patch.object(
+            frappe, "get_list", side_effect=[activities, assignments]
+        ) as get_list, patch.object(frappe, "get_roles", return_value=[]):
+            operations_page.get_context(context)
+
+        access.assert_called_once_with("/operations", "Operations")
+        self.assertEqual(context.activities, activities)
+        self.assertEqual(context.assignments, assignments)
+        self.assertEqual(context.reviewable_work, {})
+        self.assertEqual(context.no_cache, 1)
+        for call in get_list.call_args_list:
+            self.assertEqual(call.kwargs["filters"], {"farmer": "FARM-001"})
+            self.assertEqual(call.kwargs["limit_page_length"], 0)
+
+    def test_operations_does_not_query_without_portal_access(self):
+        with patch.object(
+            operations_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(frappe, "get_list") as get_list:
+            with self.assertRaises(frappe.PermissionError):
+                operations_page.get_context(frappe._dict())
+        get_list.assert_not_called()
+
+    def test_daily_work_review_excludes_ineligible_dates_and_workers(self):
+        rows = [
+            frappe._dict(name="A1", worker="W1", status="Active"),
+            frappe._dict(name="A2", worker="W2", status="Active"),
+            frappe._dict(name="A3", worker="W1", status="Completed"),
+        ]
+        worker = frappe._dict(name="W1", status="Active", payment_type="Daily", custom_employee="EMP-1")
+        assignment = Mock(
+            farmer="FARM-001", worker="W1", status="Active",
+            start_date="2026-01-01", end_date="2026-12-31",
+        )
+        assignment.has_permission.return_value = True
+        assignment.get.return_value = [
+            frappe._dict(work_date="2026-06-01", completion_status="Complete", farmer_approved=0, activity_type="Planting"),
+            frappe._dict(work_date="2026-06-02", completion_status="Complete", farmer_approved=1, activity_type="Weeding"),
+            frappe._dict(work_date="2026-06-02", completion_status="Complete", farmer_approved=0, activity_type="Harvesting"),
+            frappe._dict(work_date="2026-07-01", completion_status="Complete", farmer_approved=0, activity_type="Future"),
+            frappe._dict(work_date="2026-06-03", completion_status="In Progress", farmer_approved=0, activity_type="Incomplete"),
+        ]
+        with patch.object(frappe, "get_list", return_value=[worker]) as get_list, patch.object(
+            frappe, "get_doc", return_value=assignment
+        ) as get_doc, patch.object(operations_page, "nowdate", return_value="2026-06-30"):
+            result = operations_page.get_reviewable_daily_work(rows, "FARM-001")
+
+        self.assertEqual(result, {"A1": [{"date": "2026-06-01", "tasks": ["Planting"]}]})
+        self.assertEqual(get_list.call_args.kwargs["filters"]["farmer"], "FARM-001")
+        get_doc.assert_called_once_with("Farm Worker Assignment", "A1")
+        assignment.check_permission.assert_called_once_with("read")
+        assignment.has_permission.assert_called_once_with("write")
+
+    def test_daily_work_review_requires_current_owner_and_write_permission(self):
+        rows = [
+            frappe._dict(name="A1", worker="W1", status="Active"),
+            frappe._dict(name="A2", worker="W1", status="Active"),
+        ]
+        worker = frappe._dict(name="W1", status="Active", payment_type="Daily", custom_employee="EMP-1")
+        other_owner = Mock(farmer="FARM-002", worker="W1", status="Active")
+        no_write = Mock(farmer="FARM-001", worker="W1", status="Active")
+        no_write.has_permission.return_value = False
+        with patch.object(frappe, "get_list", return_value=[worker]), patch.object(
+            frappe, "get_doc", side_effect=[other_owner, no_write]
+        ):
+            result = operations_page.get_reviewable_daily_work(rows, "FARM-001")
+        self.assertEqual(result, {})
+        other_owner.get.assert_not_called()
+        no_write.get.assert_not_called()
 
     def test_dashboard_summary_resolves_logged_in_farmer_without_fallback(self):
         def count_records(doctype, filters=None):

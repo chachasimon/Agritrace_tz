@@ -1,8 +1,20 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261223-operations">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+    <script src="/assets/agritrace_tz/js/directory-filters.js?v=20261223"></script>
+    <script src="/assets/agritrace_tz/js/operations.js?v=20261223"></script>
+{% endblock %}
+
 {% block page_content %}
 {% include "templates/includes/site_header.html" %}
-<div class="dashboard-page">
+<div class="dashboard-page dashboard-page--operations">
     <div class="container dashboard-wrap">
         <aside class="sidebar">
             <div class="sidebar-brand">
@@ -28,26 +40,147 @@
                 <div>
                     <span class="eyebrow">Field operations</span>
                     <h1 class="dashboard-title">Operations</h1>
+                    <p class="farm-intro">Review recorded field activities and worker assignments for your farms.</p>
                 </div>
-                <a class="button primary" href="/farmer-dashboard">Back to overview</a>
+                <a class="button ghost" href="/farmer-dashboard">Back to dashboard</a>
             </div>
 
-            <section class="grid-3">
-                <article class="card">
-                    <span class="icon">💧</span>
-                    <h3>Irrigation records</h3>
-                    <p>Monitor water application across each plot and keep seasonal irrigation logs.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">🧑‍🌾</span>
-                    <h3>Farm workers</h3>
-                    <p>Assign workers, track labor activities, and process payments by farm and field.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">🛠️</span>
-                    <h3>Equipment</h3>
-                    <p>Review maintenance, repair schedules, and equipment use for each operational unit.</p>
-                </article>
+            <section class="farm-directory" aria-labelledby="activity-directory-title"{% if activities %} data-directory data-directory-singular="activity" data-directory-plural="activities"{% endif %}>
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="activity-directory-title">Field activities</h2>
+                        <p data-directory-count aria-live="polite">{{ activities|length }} {% if activities|length == 1 %}activity{% else %}activities{% endif %}</p>
+                    </div>
+                    {% if activities %}
+                    <div class="farm-filters" data-directory-controls hidden>
+                        <div>
+                            <label for="activity-search">Search activities</label>
+                            <input id="activity-search" type="search" placeholder="Title, type or farm" autocomplete="off" data-directory-search>
+                        </div>
+                        <div>
+                            <label for="activity-farm">Farm</label>
+                            <select id="activity-farm" data-directory-filter="farm">
+                                <option value="">All farms</option>
+                                {% for farm in activity_farms %}<option value="{{ farm|e }}">{{ farm|e }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="activity-status">Activity status</label>
+                            <select id="activity-status" data-directory-filter="status">
+                                <option value="">All statuses</option>
+                                <option value="Planned">Planned</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if activities %}
+                <div class="farm-grid">
+                    {% for activity in activities %}
+                    <article class="card farm-card" data-directory-card data-filter-farm="{{ (activity.farm or '')|e }}" data-filter-status="{{ (activity.select_lplq or '')|e }}">
+                        <div class="farm-card-heading">
+                            <span class="farm-card-icon" aria-hidden="true">🚜</span>
+                            <span class="farm-status">{{ (activity.select_lplq or "Status not recorded")|e }}</span>
+                        </div>
+                        <h3>{{ (activity.activity_title or activity.name)|e }}</h3>
+                        <p class="farm-code">Type: {{ (activity.activity_type or "Not recorded")|e }}</p>
+                        <p class="farm-location">Farm: {{ (activity.farm or "Not recorded")|e }}</p>
+                        <p>Activity date: {{ (activity.activity_date or "Not recorded")|e }}</p>
+                        <details class="farm-details">
+                            <summary>View activity details</summary>
+                            <dl>
+                                <div><dt>Record</dt><dd>{{ activity.name|e }}</dd></div>
+                                <div><dt>Document status</dt><dd>{% if activity.docstatus == 0 %}Draft{% elif activity.docstatus == 1 %}Submitted{% elif activity.docstatus == 2 %}Cancelled{% else %}Not recorded{% endif %}</dd></div>
+                                <div><dt>Plot</dt><dd>{{ (activity.farm_plot or "Not recorded")|e }}</dd></div>
+                                <div><dt>Crop cycle</dt><dd>{{ (activity.crop_cycle or "Not recorded")|e }}</dd></div>
+                            </dl>
+                        </details>
+                    </article>
+                    {% endfor %}
+                </div>
+                <p class="farm-empty" data-directory-no-results hidden>No activities match your search and filters.</p>
+                {% else %}
+                <p class="operations-empty">No field activities are available for your account yet.</p>
+                {% endif %}
+            </section>
+
+            <section class="farm-directory" aria-labelledby="assignment-directory-title"{% if assignments %} data-directory data-directory-singular="assignment" data-directory-plural="assignments"{% endif %}>
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="assignment-directory-title">Worker assignments</h2>
+                        <p data-directory-count aria-live="polite">{{ assignments|length }} assignment{% if assignments|length != 1 %}s{% endif %}</p>
+                    </div>
+                    {% if assignments %}
+                    <div class="farm-filters" data-directory-controls hidden>
+                        <div>
+                            <label for="assignment-search">Search assignments</label>
+                            <input id="assignment-search" type="search" placeholder="Worker, role or farm" autocomplete="off" data-directory-search>
+                        </div>
+                        <div>
+                            <label for="assignment-farm">Farm</label>
+                            <select id="assignment-farm" data-directory-filter="farm">
+                                <option value="">All farms</option>
+                                {% for farm in assignment_farms %}<option value="{{ farm|e }}">{{ farm|e }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="assignment-status">Status</label>
+                            <select id="assignment-status" data-directory-filter="status">
+                                <option value="">All statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <p class="operations-note">Assignments do not by themselves establish attendance or payroll payment.</p>
+                {% if not daily_approval_available %}
+                <p class="operations-note">Daily work approval is available to linked Farmers with the required worker and assignment permissions.</p>
+                {% endif %}
+                {% if assignments %}
+                <div class="farm-grid">
+                    {% for assignment in assignments %}
+                    <article class="card farm-card" data-directory-card data-filter-farm="{{ (assignment.farm or '')|e }}" data-filter-status="{{ (assignment.status or '')|e }}">
+                        <div class="farm-card-heading">
+                            <span class="farm-card-icon" aria-hidden="true">🧑‍🌾</span>
+                            <span class="farm-status">{{ (assignment.status or "Status not recorded")|e }}</span>
+                        </div>
+                        <h3>{{ (assignment.worker or "Worker not recorded")|e }}</h3>
+                        <p class="farm-code">Role: {{ (assignment.assigned_roles or "Not recorded")|e }}</p>
+                        <p class="farm-location">Farm: {{ (assignment.farm or "Not recorded")|e }}</p>
+                        <p>Start date: {{ (assignment.start_date or "Not recorded")|e }}</p>
+                        <details class="farm-details">
+                            <summary>View assignment details</summary>
+                            <dl>
+                                <div><dt>Assignment</dt><dd>{{ assignment.name|e }}</dd></div>
+                                <div><dt>End date</dt><dd>{{ (assignment.end_date or "Not recorded")|e }}</dd></div>
+                                <div><dt>Plot</dt><dd>{{ (assignment.plot or "Not recorded")|e }}</dd></div>
+                                <div><dt>Crop cycle</dt><dd>{{ (assignment.crop_cycle or "Not recorded")|e }}</dd></div>
+                            </dl>
+                        </details>
+                        {% for work in reviewable_work.get(assignment.name, []) %}
+                        <div class="work-review">
+                            <strong>Completed work: {{ work.date|e }}</strong>
+                            <ul>{% for task in work.tasks %}<li>{{ task|e }}</li>{% endfor %}</ul>
+                            <form data-work-approval data-assignment="{{ assignment.name|e }}" data-work-date="{{ work.date|e }}" hidden>
+                                <button type="submit" class="button secondary">Approve completed work</button>
+                                <p class="work-approval-message" role="status" aria-live="polite"></p>
+                            </form>
+                            <noscript>Enable JavaScript to approve completed work.</noscript>
+                        </div>
+                        {% endfor %}
+                    </article>
+                    {% endfor %}
+                </div>
+                <p class="farm-empty" data-directory-no-results hidden>No assignments match your search and filters.</p>
+                {% else %}
+                <p class="operations-empty">No worker assignments are available for your account yet.</p>
+                {% endif %}
             </section>
         </main>
     </div>

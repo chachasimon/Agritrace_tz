@@ -20,6 +20,10 @@ accounts without a linked Farmer cannot access it.
 Crop Planning similarly lists accessible Crop Cycles linked to that Farmer,
 including recorded planting and harvest dates. Its farm and status filters
 apply to the displayed cycles; it does not calculate yields or milestones.
+Operations lists accessible Agricultural Activities and Farm Worker Assignments
+for the linked Farmer. For eligible Daily workers, completed tasks can be
+reviewed and approved by date through the existing attendance workflow.
+Assignments alone do not establish attendance or payroll payment.
 
 ### Reporting
 

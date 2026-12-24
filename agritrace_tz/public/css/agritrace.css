@@ -1537,7 +1537,9 @@ body:has(.public-photo-page--insights) {
 body:has(.dashboard-page--farms) > .navbar,
 body:has(.dashboard-page--farms) > .web-footer,
 body:has(.dashboard-page--crops) > .navbar,
-body:has(.dashboard-page--crops) > .web-footer {
+body:has(.dashboard-page--crops) > .web-footer,
+body:has(.dashboard-page--operations) > .navbar,
+body:has(.dashboard-page--operations) > .web-footer {
   display: none !important;
 }
 
@@ -1553,21 +1555,27 @@ body:has(.dashboard-page--crops) > .web-footer {
     url("/assets/agritrace_tz/operations-bg.jpg") center / cover no-repeat;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops) .dashboard-content {
+.dashboard-page--operations {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/insights-bg.jpg") center / cover no-repeat;
+}
+
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .dashboard-content {
   align-content: start;
   min-width: 0;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops) .page-header {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .page-header {
   align-items: flex-start;
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops) .dashboard-title {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .dashboard-title {
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops) .eyebrow {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .eyebrow {
   color: #d7f0dd;
 }
 
@@ -1704,8 +1712,39 @@ body:has(.dashboard-page--crops) > .web-footer {
   display: none;
 }
 
+.operations-note,
+.operations-empty {
+  color: var(--agrifarm-muted);
+  margin: 0 0 1rem;
+}
+
+.work-review {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--agrifarm-border);
+}
+
+.work-review ul {
+  padding-left: 1.25rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.work-review .button {
+  cursor: pointer;
+  width: 100%;
+}
+
+.work-review .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.farm-card .work-approval-message {
+  margin-top: 0.5rem;
+}
+
 @media (max-width: 760px) {
-  :is(.dashboard-page--farms, .dashboard-page--crops) .page-header {
+  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .page-header {
     flex-direction: column;
   }
 
