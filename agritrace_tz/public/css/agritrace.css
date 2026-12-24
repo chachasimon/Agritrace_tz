@@ -1539,7 +1539,9 @@ body:has(.dashboard-page--farms) > .web-footer,
 body:has(.dashboard-page--crops) > .navbar,
 body:has(.dashboard-page--crops) > .web-footer,
 body:has(.dashboard-page--operations) > .navbar,
-body:has(.dashboard-page--operations) > .web-footer {
+body:has(.dashboard-page--operations) > .web-footer,
+body:has(.dashboard-page--financials) > .navbar,
+body:has(.dashboard-page--financials) > .web-footer {
   display: none !important;
 }
 
@@ -1561,21 +1563,27 @@ body:has(.dashboard-page--operations) > .web-footer {
     url("/assets/agritrace_tz/insights-bg.jpg") center / cover no-repeat;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .dashboard-content {
+.dashboard-page--financials {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/pexels-tomfisk-34014614.jpg") center / cover no-repeat;
+}
+
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .dashboard-content {
   align-content: start;
   min-width: 0;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .page-header {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .page-header {
   align-items: flex-start;
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .dashboard-title {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .dashboard-title {
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .eyebrow {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .eyebrow {
   color: #d7f0dd;
 }
 
@@ -1744,7 +1752,7 @@ body:has(.dashboard-page--operations) > .web-footer {
 }
 
 @media (max-width: 760px) {
-  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations) .page-header {
+  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials) .page-header {
     flex-direction: column;
   }
 

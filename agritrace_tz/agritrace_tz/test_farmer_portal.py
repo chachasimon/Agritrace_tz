@@ -12,6 +12,7 @@ from agritrace_tz.agritrace_tz.farmer_portal import ensure_farmer_portal_access
 my_farms_page = import_module("agritrace_tz.www.my_farms")
 crop_planning_page = import_module("agritrace_tz.www.crop_planning")
 operations_page = import_module("agritrace_tz.www.operations")
+financials_page = import_module("agritrace_tz.www.financials")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -150,6 +151,61 @@ class TestFarmerPortalSecurity(FrappeTestCase):
             with self.assertRaises(frappe.PermissionError):
                 operations_page.get_context(frappe._dict())
         get_list.assert_not_called()
+
+    def test_financials_lists_all_accessible_records_without_currency_totals(self):
+        portal_context = {
+            "current_user": "farmer@example.com",
+            "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One",
+            "page_title": "Financials",
+        }
+        incomes = [
+            frappe._dict(
+                name=f"I-{i}", farm="Farm A", crop_cycle=None, income_date=date(2026, 1, 1),
+                income_category="Crop Sales", amount=10, payment_method=None,
+            ) for i in range(25)
+        ]
+        expenses = [
+            frappe._dict(
+                name="E-1", farm="Farm B", crop_cycle="Cycle B", expense_date=date(2026, 2, 1),
+                expense_category="Seeds", amount=0, payment_method="Cash",
+            )
+        ]
+        context = frappe._dict()
+        with patch.object(
+            financials_page, "get_farmer_portal_context", return_value=portal_context
+        ) as access, patch.object(frappe, "get_list", side_effect=[incomes, expenses]) as get_list:
+            financials_page.get_context(context)
+
+        access.assert_called_once_with("/financials", "Financials")
+        self.assertEqual((context.income_count, context.expense_count), (25, 1))
+        self.assertEqual(context.records[0]["name"], "E-1")
+        self.assertEqual(context.records[0]["amount"], 0)
+        self.assertEqual(context.record_farms, ["Farm A", "Farm B"])
+        self.assertEqual(context.no_cache, 1)
+        self.assertEqual([call.args[0] for call in get_list.call_args_list], ["Farm Income", "Farm Expense"])
+        for call in get_list.call_args_list:
+            self.assertEqual(call.kwargs["filters"], {"farmer": "FARM-001"})
+            self.assertEqual(call.kwargs["limit_page_length"], 0)
+
+    def test_financials_does_not_query_without_portal_access(self):
+        with patch.object(
+            financials_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(frappe, "get_list") as get_list:
+            with self.assertRaises(frappe.PermissionError):
+                financials_page.get_context(frappe._dict())
+        get_list.assert_not_called()
+
+    def test_financials_does_not_hide_expense_permission_errors(self):
+        portal_context = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Financials",
+        }
+        with patch.object(
+            financials_page, "get_farmer_portal_context", return_value=portal_context
+        ), patch.object(frappe, "get_list", side_effect=[[], frappe.PermissionError]):
+            with self.assertRaises(frappe.PermissionError):
+                financials_page.get_context(frappe._dict())
 
     def test_daily_work_review_excludes_ineligible_dates_and_workers(self):
         rows = [

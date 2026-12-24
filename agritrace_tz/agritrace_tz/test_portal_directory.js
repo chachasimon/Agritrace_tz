@@ -81,3 +81,24 @@ test("My Farms retains status filtering and counts", () => {
     farms.filters[0].handlers.change();
     assert.equal(farms.count.textContent, "2 farms");
 });
+
+test("financial records combine farm, type and search filters", () => {
+    const records = createDirectory("record", "records", [
+        { text: "Crop Sales Farm A", "data-filter-farm": "Farm A", "data-filter-type": "Income" },
+        { text: "Seeds Farm A", "data-filter-farm": "Farm A", "data-filter-type": "Expense" },
+        { text: "Seeds Farm B", "data-filter-farm": "Farm B", "data-filter-type": "Expense" },
+    ], ["farm", "type"]);
+    loadDirectories(records);
+    records.search.value = "seeds";
+    records.search.handlers.input();
+    records.filters[0].value = "Farm A";
+    records.filters[0].handlers.change();
+    records.filters[1].value = "Expense";
+    records.filters[1].handlers.change();
+    assert.deepEqual(records.cards.map((card) => card.hidden), [true, false, true]);
+    assert.equal(records.count.textContent, "1 record");
+    records.filters[1].value = "Income";
+    records.filters[1].handlers.change();
+    assert.equal(records.noResults.hidden, false);
+    assert.equal(records.count.textContent, "0 records");
+});

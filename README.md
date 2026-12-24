@@ -24,6 +24,10 @@ Operations lists accessible Agricultural Activities and Farm Worker Assignments
 for the linked Farmer. For eligible Daily workers, completed tasks can be
 reviewed and approved by date through the existing attendance workflow.
 Assignments alone do not establish attendance or payroll payment.
+Financials lists accessible Farm Income and Farm Expense records for the linked
+Farmer. These operational records do not establish accounting profit or payment.
+They have no currency field, so the page does not assign a currency or add
+their amounts into totals.
 
 ### Reporting
 

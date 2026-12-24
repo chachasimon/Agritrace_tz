@@ -1,8 +1,19 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261224-financials">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+    <script src="/assets/agritrace_tz/js/directory-filters.js?v=20261223"></script>
+{% endblock %}
+
 {% block page_content %}
 {% include "templates/includes/site_header.html" %}
-<div class="dashboard-page">
+<div class="dashboard-page dashboard-page--financials">
     <div class="container dashboard-wrap">
         <aside class="sidebar">
             <div class="sidebar-brand">
@@ -27,28 +38,72 @@
             <div class="page-header">
                 <div>
                     <span class="eyebrow">Finance</span>
-                    <h1 class="dashboard-title">Financial summary</h1>
+                    <h1 class="dashboard-title">Financial records</h1>
+                    <p class="farm-intro">Review the income and expenses recorded for your farms.</p>
                 </div>
-                <a class="button primary" href="/reports">View reports</a>
+                <a class="button ghost" href="/farmer-dashboard">Back to dashboard</a>
             </div>
 
-            <section class="dashboard-layout">
-                <div class="panel">
-                    <h3>Cashflow</h3>
-                    <ul class="list">
-                        <li><span>Income</span><span class="meta-badge">TSh 4.1M</span></li>
-                        <li><span>Expenses</span><span class="meta-badge">TSh 2.3M</span></li>
-                        <li><span>Net margin</span><span class="meta-badge">TSh 1.8M</span></li>
-                    </ul>
+            <section class="farm-directory" aria-labelledby="financial-directory-title"{% if records %} data-directory data-directory-singular="record" data-directory-plural="records"{% endif %}>
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="financial-directory-title">Recorded income and expenses</h2>
+                        <p>{{ income_count }} income and {{ expense_count }} expense record{% if expense_count != 1 %}s{% endif %}</p>
+                        {% if records %}<p data-directory-count aria-live="polite">{{ records|length }} record{% if records|length != 1 %}s{% endif %}</p>{% endif %}
+                    </div>
+                    {% if records %}
+                    <div class="farm-filters" data-directory-controls hidden>
+                        <div>
+                            <label for="financial-search">Search records</label>
+                            <input id="financial-search" type="search" placeholder="Record, category or farm" autocomplete="off" data-directory-search>
+                        </div>
+                        <div>
+                            <label for="financial-farm">Farm</label>
+                            <select id="financial-farm" data-directory-filter="farm">
+                                <option value="">All farms</option>
+                                {% for farm in record_farms %}<option value="{{ farm|e }}">{{ farm|e }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="financial-type">Type</label>
+                            <select id="financial-type" data-directory-filter="type">
+                                <option value="">All types</option>
+                                <option value="Income">Income</option>
+                                <option value="Expense">Expense</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
-                <div class="panel">
-                    <h3>Critical items</h3>
-                    <ul class="list">
-                        <li><span>Seed procurement</span><span class="meta-badge">Due</span></li>
-                        <li><span>Worker wages</span><span class="meta-badge">Pending</span></li>
-                        <li><span>Equipment repair</span><span class="meta-badge">Planned</span></li>
-                    </ul>
+                <p class="operations-note">These are operational records, not a complete accounting ledger or proof of payment. They may not represent profit or cashflow.</p>
+                <p class="operations-note">Currency is not recorded on these entries, so totals and currency symbols are not shown.</p>
+                {% if records %}
+                <div class="farm-grid">
+                    {% for record in records %}
+                    <article class="card farm-card" data-directory-card data-filter-farm="{{ (record.farm or '')|e }}" data-filter-type="{{ record.kind|e }}">
+                        <div class="farm-card-heading">
+                            <span class="farm-card-icon" aria-hidden="true">💰</span>
+                            <span class="farm-status">{{ record.kind|e }}</span>
+                        </div>
+                        <h3>{{ (record.category or "Category not recorded")|e }}</h3>
+                        <p class="farm-code">Record: {{ record.name|e }}</p>
+                        <p class="farm-location">Farm: {{ (record.farm or "Not recorded")|e }}</p>
+                        <p>Date: {{ (record.date or "Not recorded")|e }}</p>
+                        <p>Recorded amount: {% if record.amount is not none %}{{ record.amount|e }}{% else %}Not recorded{% endif %}</p>
+                        <details class="farm-details">
+                            <summary>View record details</summary>
+                            <dl>
+                                <div><dt>Crop cycle</dt><dd>{{ (record.crop_cycle or "Not recorded")|e }}</dd></div>
+                                <div><dt>Payment method</dt><dd>{{ (record.payment_method or "Not recorded")|e }}</dd></div>
+                            </dl>
+                        </details>
+                    </article>
+                    {% endfor %}
                 </div>
+                <p class="farm-empty" data-directory-no-results hidden>No financial records match your search and filters.</p>
+                {% else %}
+                <p class="operations-empty">No income or expense records are available for your account yet.</p>
+                {% endif %}
             </section>
         </main>
     </div>
