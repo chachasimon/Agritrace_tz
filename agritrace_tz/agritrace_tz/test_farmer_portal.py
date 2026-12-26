@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from importlib import import_module
 from unittest.mock import Mock, patch
 
@@ -14,6 +15,7 @@ crop_planning_page = import_module("agritrace_tz.www.crop_planning")
 operations_page = import_module("agritrace_tz.www.operations")
 financials_page = import_module("agritrace_tz.www.financials")
 inventory_page = import_module("agritrace_tz.www.inventory")
+reports_page = import_module("agritrace_tz.www.reports")
 
 
 class TestFarmerPortalSecurity(FrappeTestCase):
@@ -270,6 +272,87 @@ class TestFarmerPortalSecurity(FrappeTestCase):
             with self.assertRaises(frappe.PermissionError):
                 inventory_page.get_context(frappe._dict())
         warehouses.assert_not_called()
+
+    def test_reports_scope_dates_and_group_harvests_by_cycle_and_unit(self):
+        portal = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Reports",
+        }
+        cycles = [frappe._dict(status="Active"), frappe._dict(status=None)]
+        harvests = [
+            frappe._dict(farm="Farm A", crop_cycle="Cycle A", uom="kg", total_quantity=1.2),
+            frappe._dict(farm="Farm A", crop_cycle="Cycle A", uom="kg", total_quantity=2.3),
+            frappe._dict(farm="Farm A", crop_cycle="Cycle A", uom="box", total_quantity=4),
+            frappe._dict(farm="Farm A", crop_cycle="Cycle B", uom=None, total_quantity=5),
+            frappe._dict(farm="Farm B", crop_cycle="Cycle A", uom="kg", total_quantity=None),
+        ]
+        context = frappe._dict()
+        with patch.object(reports_page, "get_farmer_portal_context", return_value=portal), patch.object(
+            frappe.local, "form_dict", frappe._dict(from_date="2026-01-01", to_date="2026-12-31")
+        ), patch.object(frappe, "has_permission", return_value=True), patch.object(
+            frappe, "get_list", side_effect=[cycles, harvests, [frappe._dict(name="I")], []]
+        ) as get_list:
+            reports_page.get_context(context)
+
+        self.assertEqual(context.cycle_statuses, [("Active", 1), ("Not recorded", 1)])
+        self.assertEqual((context.harvest_count, context.income_count, context.expense_count), (5, 1, 0))
+        groups = {(g["farm"], g["crop_cycle"], g["uom"]): g for g in context.harvest_groups}
+        self.assertEqual(groups[("Farm A", "Cycle A", "kg")]["total"], Decimal("3.5"))
+        self.assertEqual(groups[("Farm A", "Cycle A", "box")]["total"], Decimal("4"))
+        self.assertFalse(groups[("Farm A", "Cycle B", "")]["complete"])
+        self.assertFalse(groups[("Farm B", "Cycle A", "kg")]["complete"])
+        self.assertEqual(context.no_cache, 1)
+        date_fields = ["planting_date", "harvest_date", "income_date", "expense_date"]
+        for call, date_field in zip(get_list.call_args_list, date_fields):
+            filters = call.kwargs["filters"]
+            self.assertIn(["farmer", "=", "FARM-001"], filters)
+            self.assertIn([date_field, ">=", date(2026, 1, 1)], filters)
+            self.assertIn([date_field, "<=", date(2026, 12, 31)], filters)
+            self.assertEqual(call.kwargs["limit_page_length"], 0)
+        self.assertIn(["docstatus", "=", 1], get_list.call_args_list[1].kwargs["filters"])
+
+    def test_reports_distinguish_unavailable_data_from_empty_results(self):
+        portal = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Reports",
+        }
+        with patch.object(reports_page, "get_farmer_portal_context", return_value=portal), patch.object(
+            frappe.local, "form_dict", frappe._dict()
+        ), patch.object(
+            frappe, "has_permission", side_effect=lambda doctype, permission: doctype == "Crop Cycle"
+        ), patch.object(frappe, "get_list", return_value=[]) as get_list:
+            context = frappe._dict()
+            reports_page.get_context(context)
+        self.assertEqual(context.cycle_count, 0)
+        self.assertIsNone(context.harvest_count)
+        self.assertIsNone(context.income_count)
+        self.assertIsNone(context.expense_count)
+        get_list.assert_called_once()
+
+    def test_reports_reject_invalid_dates_and_unauthorized_access_before_querying(self):
+        portal = {
+            "current_user": "farmer@example.com", "current_farmer": "FARM-001",
+            "farmer_name": "Farmer One", "page_title": "Reports",
+        }
+        for dates in [
+            {"from_date": "invalid"},
+            {"from_date": "20260101"},
+            {"from_date": "2026-02-01", "to_date": "2026-01-01"},
+        ]:
+            with self.subTest(dates=dates), patch.object(
+                reports_page, "get_farmer_portal_context", return_value=portal
+            ), patch.object(frappe.local, "form_dict", frappe._dict(dates)), patch.object(
+                frappe, "get_list"
+            ) as get_list:
+                with self.assertRaises(frappe.ValidationError):
+                    reports_page.get_context(frappe._dict())
+                get_list.assert_not_called()
+        with patch.object(
+            reports_page, "get_farmer_portal_context", side_effect=frappe.PermissionError
+        ), patch.object(frappe, "get_list") as get_list:
+            with self.assertRaises(frappe.PermissionError):
+                reports_page.get_context(frappe._dict())
+            get_list.assert_not_called()
 
     def test_daily_work_review_excludes_ineligible_dates_and_workers(self):
         rows = [

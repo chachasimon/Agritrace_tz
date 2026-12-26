@@ -32,6 +32,13 @@ Inventory lists accessible non-group warehouses with matching Farm and Farmer
 ownership. Current Bin quantities appear only with Bin read permission and for
 accessible Items; missing bins are not treated as zero. Quantities are actual
 stock, not projected availability or a low-stock assessment.
+Reports summarizes accessible records for the linked Farmer with an optional
+date range: Crop Cycles by planting date and status, submitted Harvest Records
+by harvest date, farm, crop cycle and unit, and income and expense record
+counts by their recorded dates. Harvest totals are omitted when the farm, crop
+cycle, quantity or unit is missing. Financial amounts are not aggregated.
+Missing read permissions are shown as unavailable; the portal does not grant
+Desk report permissions.
 
 ### Reporting
 

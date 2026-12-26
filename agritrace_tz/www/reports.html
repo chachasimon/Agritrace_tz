@@ -1,8 +1,18 @@
 {% extends "templates/web.html" %}
 
+{% block head_include %}
+    {{ super() }}
+    <link rel="stylesheet" href="/assets/agritrace_tz/css/agritrace.css?v=20261224-reports">
+{% endblock %}
+
+{% block body_include %}
+    {{ super() }}
+    <script src="/assets/agritrace_tz/js/agritrace.js"></script>
+{% endblock %}
+
 {% block page_content %}
 {% include "templates/includes/site_header.html" %}
-<div class="dashboard-page">
+<div class="dashboard-page dashboard-page--reports">
     <div class="container dashboard-wrap">
         <aside class="sidebar">
             <div class="sidebar-brand">
@@ -28,26 +38,72 @@
                 <div>
                     <span class="eyebrow">Analytics</span>
                     <h1 class="dashboard-title">Reports</h1>
+                    <p class="farm-intro">Explore a summary of the records available to your farmer account.</p>
                 </div>
-                <a class="button primary" href="/financials">Review finance</a>
+                <a class="button ghost" href="/farmer-dashboard">Back to dashboard</a>
             </div>
 
-            <section class="grid-3">
-                <article class="card">
-                    <span class="icon">📈</span>
-                    <h3>Crop production</h3>
-                    <p>Compare volume and yield by farm, crop, and season.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">💼</span>
-                    <h3>Farm performance</h3>
-                    <p>Track cost, revenue, and profitability across active farms.</p>
-                </article>
-                <article class="card">
-                    <span class="icon">💹</span>
-                    <h3>Financial performance</h3>
-                    <p>Summarize expenses, income, output value, and margin trends.</p>
-                </article>
+            <section class="farm-directory" aria-labelledby="report-period">
+                <div class="farm-directory-heading">
+                    <div>
+                        <h2 id="report-period">Report period</h2>
+                        <p>Leave dates blank to include all available records.</p>
+                    </div>
+                </div>
+                <form class="farm-filters reports-filters" action="/reports" method="get">
+                    <div><label for="report-from">From</label><input id="report-from" name="from_date" type="date" value="{{ from_date|e }}"></div>
+                    <div><label for="report-to">To</label><input id="report-to" name="to_date" type="date" value="{{ to_date|e }}"></div>
+                    <button class="button primary" type="submit">Apply dates</button>
+                    <a class="button ghost" href="/reports">Clear</a>
+                </form>
+                <p class="operations-note reports-period-note">Dates refer to planting for crop cycles, harvest for production, and the recorded income or expense date for financial records. Undated records appear only when no dates are selected.</p>
+            </section>
+
+            <section class="farm-directory" aria-labelledby="cycles-report">
+                <div class="farm-directory-heading"><div><h2 id="cycles-report">Crop cycles</h2><p>Grouped by recorded status and filtered by planting date.</p></div><a class="button ghost" href="/crop-planning">View crop planning</a></div>
+                {% if cycle_count is none %}
+                <p class="operations-empty" role="status">Crop cycle data is unavailable because your account cannot read crop cycles.</p>
+                {% elif not cycle_count %}
+                <p class="operations-empty">No accessible crop cycles match this period.</p>
+                {% else %}
+                <p>{{ cycle_count }} crop cycle{% if cycle_count != 1 %}s{% endif %}</p>
+                <div class="farm-grid">
+                    {% for status, count in cycle_statuses %}
+                    <article class="card farm-card"><h3>{{ status|e }}</h3><p>{{ count }} cycle{% if count != 1 %}s{% endif %}</p></article>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="farm-directory" aria-labelledby="harvest-report">
+                <div class="farm-directory-heading"><div><h2 id="harvest-report">Harvest production</h2><p>Submitted harvest records, grouped by farm, crop cycle and unit.</p></div></div>
+                {% if harvest_count is none %}
+                <p class="operations-empty" role="status">Harvest data is unavailable because your account cannot read harvest records.</p>
+                {% elif not harvest_count %}
+                <p class="operations-empty">No accessible submitted harvest records match this period.</p>
+                {% else %}
+                <p>{{ harvest_count }} submitted harvest record{% if harvest_count != 1 %}s{% endif %}</p>
+                <div class="farm-grid">
+                    {% for group in harvest_groups %}
+                    <article class="card farm-card">
+                        <h3>{{ (group.crop_cycle or "Crop cycle not recorded")|e }}</h3>
+                        <p>Farm: {{ (group.farm or "Not recorded")|e }}</p>
+                        <p>{{ group.count }} harvest record{% if group.count != 1 %}s{% endif %}</p>
+                        <p>Total: {% if group.complete %}{{ group.total|e }} {{ group.uom|e }}{% else %}Unavailable (farm, crop cycle, quantity or unit not recorded){% endif %}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <p class="operations-note reports-period-note">Totals use harvest-wide quantities, not grades or yield. Different crop cycles and units are not combined.</p>
+            </section>
+
+            <section class="farm-directory" aria-labelledby="finance-report">
+                <div class="farm-directory-heading"><div><h2 id="finance-report">Financial records</h2><p>Counts of operational entries by recorded date.</p></div><a class="button ghost" href="/financials">View financial records</a></div>
+                <div class="farm-grid">
+                    <article class="card farm-card"><h3>Income</h3><p>{% if income_count is none %}Unavailable: income records cannot be read by your account.{% else %}{{ income_count }} record{% if income_count != 1 %}s{% endif %}{% endif %}</p></article>
+                    <article class="card farm-card"><h3>Expenses</h3><p>{% if expense_count is none %}Unavailable: expense records cannot be read by your account.{% else %}{{ expense_count }} record{% if expense_count != 1 %}s{% endif %}{% endif %}</p></article>
+                </div>
+                <p class="operations-note reports-period-note">These entries have no currency field. No amounts, profit or cashflow are calculated; records do not establish payment.</p>
             </section>
         </main>
     </div>

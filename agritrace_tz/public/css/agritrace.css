@@ -1543,7 +1543,9 @@ body:has(.dashboard-page--operations) > .web-footer,
 body:has(.dashboard-page--financials) > .navbar,
 body:has(.dashboard-page--financials) > .web-footer,
 body:has(.dashboard-page--inventory) > .navbar,
-body:has(.dashboard-page--inventory) > .web-footer {
+body:has(.dashboard-page--inventory) > .web-footer,
+body:has(.dashboard-page--reports) > .navbar,
+body:has(.dashboard-page--reports) > .web-footer {
   display: none !important;
 }
 
@@ -1577,21 +1579,27 @@ body:has(.dashboard-page--inventory) > .web-footer {
     url("/assets/agritrace_tz/features-bg.jpg") center / cover no-repeat;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .dashboard-content {
+.dashboard-page--reports {
+  background:
+    linear-gradient(rgba(5, 34, 19, 0.82), rgba(5, 34, 19, 0.9)),
+    url("/assets/agritrace_tz/insights-bg.jpg") center / cover no-repeat;
+}
+
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory, .dashboard-page--reports) .dashboard-content {
   align-content: start;
   min-width: 0;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .page-header {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory, .dashboard-page--reports) .page-header {
   align-items: flex-start;
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .dashboard-title {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory, .dashboard-page--reports) .dashboard-title {
   color: #fff;
 }
 
-:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .eyebrow {
+:is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory, .dashboard-page--reports) .eyebrow {
   color: #d7f0dd;
 }
 
@@ -1734,6 +1742,19 @@ body:has(.dashboard-page--inventory) > .web-footer {
   margin: 0 0 1rem;
 }
 
+.reports-filters {
+  align-items: end;
+}
+
+.reports-filters .button {
+  min-height: 44px;
+}
+
+.reports-period-note {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
 .work-review {
   margin-top: 1rem;
   padding-top: 0.8rem;
@@ -1760,7 +1781,7 @@ body:has(.dashboard-page--inventory) > .web-footer {
 }
 
 @media (max-width: 760px) {
-  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory) .page-header {
+  :is(.dashboard-page--farms, .dashboard-page--crops, .dashboard-page--operations, .dashboard-page--financials, .dashboard-page--inventory, .dashboard-page--reports) .page-header {
     flex-direction: column;
   }
 
